@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Pipeline outputs. Never commit a source recording or anything derived from one.
+# Cowboy Bebop "Rush" is copyrighted; runs/ is local only.
+runs/
+*.wav
+*.wave
+*.flac
+*.mp3
+*.ogg
+*.m4a
+*.aac
+*.mp4
+*.mov
+*.mid
+*.midi
+
+.DS_Store
