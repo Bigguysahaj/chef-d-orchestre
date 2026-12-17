@@ -23,7 +23,7 @@ flowchart LR
 | `04_render` | Numpy drums (kick, snare, hats), sine sub + detuned Reese, moving low-pass, saturation, kick sidechain, reverb, −1 dB limiter. | `beat.flac`, `stems/{kick,snare,hats,bass}.flac` |
 | `05_export` | Square (or portrait) preview: each layer enters with a one-line caption, then the full beat, then an A/B. A piano roll shows the melody against the inverted bass. | `preview.mp4`, `flavour.md`, `piano_roll.png` |
 
-The design notes and the inversion math live in [docs/blueprint.md](docs/blueprint.md).
+The design notes and the inversion math live in [docs/blueprint.md](docs/blueprint.md). Reference clips, the product picture, and musical notes for later milestones live in [docs/references-and-ideas.md](docs/references-and-ideas.md).
 
 ## Install
 

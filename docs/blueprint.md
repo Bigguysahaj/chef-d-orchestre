@@ -1,6 +1,6 @@
 # Blueprint
 
-Milestone 1 of flavour-engine. Five stages, each with its own folder, each runnable on its own. CPU only. Heavy models stay optional.
+Milestone 1 of flavour-engine. Five stages, each with its own folder, each runnable on its own. CPU only. Heavy models stay optional. The clips and ideas behind this design, and the ones saved for later, are in [references-and-ideas.md](references-and-ideas.md).
 
 ```mermaid
 flowchart TD
@@ -128,7 +128,7 @@ The soundtrack introduces one layer at a time, each with a single caption:
 
 A scrolling piano roll runs the whole time. The top lane is the original melody, the bottom lane is the inverted bass, both in beats so the reflection lines up even though one playback is at the source tempo and the other is at 172. `piano_roll.png` is the same picture as a matplotlib still.
 
-`flavour.md` is generated from `flavour.json` and `transform_notes.json`: the key, a worked example of the first interval, the drum pattern, and a note-by-note table.
+`flavour.md` is generated from `flavour.json` and `transform_notes.json`: the key, a worked example of the first interval, the drum pattern, and a note-by-note table. The layer order follows the stem-breakdown template in [references-and-ideas.md](references-and-ideas.md).
 
 ## What is intentionally small
 
