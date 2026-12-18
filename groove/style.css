@@ -1,0 +1,80 @@
+* {box-sizing:border-box}
+:root {--ink:#172d2b;--paper:#f6f4ec;--line:#d9d9cd;--hot:#bd4019;--soft:#586760}
+body {margin:0 auto;padding:0 4vw 30px;max-width:1290px;background:var(--paper);color:var(--ink);font:15px/1.4 system-ui,sans-serif}
+header,.row,.group,.switch,label {display:flex;align-items:center;gap:10px}
+header {border-bottom:1px solid #b6bab0;height:70px}
+header strong,h1,h2 {font-family:Georgia,serif;font-weight:normal;letter-spacing:-.04em}
+header strong {font-size:26px}
+header span {border-left:1px solid #b6bab0;margin-left:10px;padding-left:18px}
+header button {margin-left:auto;background:transparent;border:none;text-decoration:underline;text-underline-offset:4px}
+.caps {font:600 12px monospace;text-transform:uppercase;letter-spacing:.12em}
+.heading {margin:20px 0}
+.title,#status {flex:1;min-width:0}
+h1,h2,p {margin:0}
+h1 {font-size:clamp(32px,4vw,52px);line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+p {color:var(--soft);margin-top:5px}
+button,input,select {font:600 14px system-ui;color:inherit;background:#fffef9;border:1px solid #c6cabe;border-radius:7px;height:39px;padding:0 13px}
+button,select {cursor:pointer}
+button:hover:enabled {filter:brightness(.93);border-color:var(--ink)}
+button:disabled {opacity:.42;cursor:default}
+input {width:90px;padding:0 6px;font:15px monospace}
+#vel,#bpm {width:72px}
+label {gap:7px;font-size:13px;font-weight:600}
+:focus-visible {outline:3px solid #397dd0;outline-offset:2px}
+.dark,.switch [aria-pressed=true] {background:var(--ink);color:white;border-color:var(--ink)}
+.accent {background:var(--hot);color:white;border-color:var(--hot);width:98px}
+.row {flex-wrap:wrap}
+.spacer {flex:1}
+.panel {border:1px solid #cacdc0;border-radius:13px;background:#fffef9;overflow:hidden;box-shadow:0 2px 3px #162b2310}
+.transport,.tools,.inspector {padding:16px 20px}
+.switch {background:#ebede5;padding:3px;gap:0;border-radius:9px}
+.switch button {background:transparent;border:none;height:34px}
+output {font:15px monospace;white-space:nowrap}
+#clock {min-width:72px;margin:0 6px}
+.scroll {overflow:auto}
+#board {display:flex;min-width:675px;padding-right:22px;background:linear-gradient(var(--ink) 145px,transparent 145px)}
+#side {position:sticky;left:0;width:110px;z-index:3;background:#fffef9}
+#side div,.lane {height:49px;border-bottom:1px solid var(--line);position:relative}
+#side div {display:flex;align-items:center;gap:9px;padding-left:18px;font-weight:600;font-size:14px}
+#side div.source {height:145px;background:var(--ink);color:#b2c6b9;align-items:start;padding-top:12px;border:none}
+#side div:not(.source)::before {content:"";width:9px;height:9px;border-radius:50%;background:var(--color)}
+.pending {--color:#79807c}
+.kick {--color:#d65227}
+.snare {--color:#226d64}
+.hat {--color:#b77c13}
+#timeline {margin-left:13px;flex:1;position:relative;min-width:0}
+canvas {display:block;width:100%;height:145px;cursor:crosshair}
+#lanes {position:relative}
+.lane {cursor:crosshair}
+.grid,#cursor {position:absolute;inset:0 auto 0 0;width:1px;background:#edece4;pointer-events:none}
+.grid.beat {background:#cecec0}
+.grid.bar {background:#949e92}
+#cursor {background:#ff6735;width:2px;z-index:2}
+#cursor::before {content:"";position:absolute;left:-5px;border:6px solid transparent;border-top:9px solid #ff6735}
+.hit {position:absolute;top:11px;height:26px;width:14px;transform:translateX(-45%);background:var(--color);border:none;padding:0;border-radius:4px;cursor:grab;touch-action:none;z-index:1}
+.hit[aria-pressed=true] {outline:2px solid var(--ink);outline-offset:2px;z-index:2}
+.tools {font-size:14px;padding-block:11px;color:var(--soft)}
+.tools button {height:32px;color:var(--ink)}
+.inspector {margin:14px 0 16px;gap:9px}
+.group {margin-right:6px}
+.group button {width:30px;padding:0;font-size:20px}
+#remove {color:#ab321f}
+#status {min-width:240px;font-size:14px;margin:0}
+#status.error {color:#9c2b10}
+dialog {border:none;color:inherit;background:var(--paper);border-radius:14px;max-width:min(92vw,560px);padding:26px}
+dialog::backdrop {background:#11281f88}
+dialog form {float:right}
+h2 {font-size:30px}
+li {margin:10px 0}
+@media(max-width:850px) {
+  .spacer {display:none}
+  .title,#status {flex-basis:100%}
+  header span {display:none}
+  header strong {font-size:21px}
+  .transport,.tools,.inspector {padding:12px}
+  button,select {padding:0 9px}
+  #side {width:93px}
+  #side div {padding-left:8px}
+  .heading {margin:15px 0}
+  body {padding:0 12px 20px}
+}

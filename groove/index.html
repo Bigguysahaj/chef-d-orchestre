@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Groove editor · Chef d’Orchestre</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script defer src="engine.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header>
+  <svg width="46" height="40" viewBox="0 0 46 40" aria-hidden="true">
+    <g stroke="currentColor" fill="none" stroke-width="3">
+      <ellipse cx="19" cy="22" rx="16" ry="7"/><path d="M3 22v8a16 7 0 0 0 32 0v-8M10 28l5 9 6-8 6 7"/>
+      <path d="M18 20L30 2M23 22L44 9" stroke="#ce4b23" stroke-linecap="round"/>
+    </g>
+  </svg>
+  <strong>Chef d’Orchestre</strong>
+  <span class="caps">Groove editor</span>
+  <button id="help">How to use</button>
+</header>
+<main>
+  <section class="heading row">
+    <div class="title"><h1 id="name"></h1><p id="info"></p></div>
+    <button id="demo">Reset demo</button>
+    <button id="open" class="dark">↑ &nbsp;Open WAV</button>
+    <input hidden type="file" id="audio" accept=".wav,audio/wav">
+  </section>
+  <section class="panel" aria-label="Loop editor">
+    <div class="row transport">
+      <button id="play" class="accent">▶︎ &nbsp;Play</button>
+      <output id="clock"></output>
+      <div class="switch">
+        <button id="a" aria-pressed="true">A &nbsp; Original</button>
+        <button id="b" aria-pressed="false">B &nbsp; Rebuild</button>
+      </div>
+      <div class="spacer"></div>
+      <label>BPM <input type="number" min="30" max="300" step=".1" id="bpm"></label>
+      <label>Beat 1 (ms) <input type="number" min="0" step="1" id="first"></label>
+    </div>
+    <div class="scroll">
+      <div id="board">
+        <div id="side">
+          <div class="source caps">4 / 4</div>
+          <div class="pending">Pending</div><div class="kick">Kick</div>
+          <div class="snare">Snare</div><div class="hat">Hi-hat</div>
+        </div>
+        <div id="timeline">
+          <canvas id="wave" height="145" title="Click to seek" aria-label="Waveform with beat markers"></canvas>
+          <div id="lanes"></div>
+          <i id="cursor"></i>
+        </div>
+      </div>
+    </div>
+    <div class="row tools">
+      <button id="detect">Find onsets</button>
+      <button id="undo">↶ Undo</button>
+      <span id="count"></span><div class="spacer"></div>
+      <span>Click a lane to add · Drag a hit to move</span>
+    </div>
+  </section>
+  <section class="panel inspector row" aria-label="Selected hit">
+    <div class="group"><span class="caps">Hit</span>
+      <button id="prev" aria-label="Previous hit">‹</button>
+      <output id="index"></output>
+      <button id="next" aria-label="Next hit">›</button>
+    </div>
+    <label>Voice <select id="voice">
+      <option value="pending">Pending</option><option value="kick">Kick</option>
+      <option value="snare">Snare</option><option value="hat">Hi-hat</option>
+    </select></label>
+    <label>Time (ms) <input id="time" type="number" min="0" step="1"></label>
+    <label>Velocity <input id="vel" type="number" min="1" max="127"></label>
+    <div class="spacer"></div>
+    <button id="split" title="Add a second hit 35 ms later">Split</button>
+    <button id="merge" title="Keep the selected hit and remove the next nearby hit of this voice">Merge next</button>
+    <button id="remove">Delete</button>
+  </section>
+  <footer class="row">
+    <p id="status" role="status"></p>
+    <button id="restore">Load JSON</button>
+    <input hidden id="json" type="file" accept=".json">
+    <button id="save">↓ &nbsp;JSON</button>
+    <button id="midi" class="dark">↓ &nbsp;MIDI</button>
+  </footer>
+</main>
+<dialog>
+  <form method="dialog"><button>Close</button></form>
+  <h2>Rebuild a groove</h2>
+  <ol>
+    <li>Try the two-bar demo or open a clean drum WAV of 1–4 bars. Audio stays in this tab. Save JSON before changing clips.</li>
+    <li>Set BPM and the first downbeat in milliseconds. These set the grid. The clip still loops from the beginning, with no timing correction.</li>
+    <li>Imported audio gets onset markers. <b>Find onsets</b> replaces hits with fresh candidates. Pending hits play as clicks. Assign voices and velocity by hand. K, S and H assign kick, snare and hi-hat and advance to the next pending hit. The demo starts with its written score.</li>
+    <li>Click the waveform to seek. Press Space to play or pause. Switch A/B at any point to hear your changes.</li>
+    <li>Click a lane to add, drag to move or select a hit and edit the fields. Split adds a stroke 35 ms later. Merge next removes the next hit of that voice within 120 ms. Add a hit in another lane at the same time for layered sounds.</li>
+    <li>JSON saves edits without audio. Reopen the same WAV before loading it. MIDI uses the clip clock, marks beat 1 and requires every voice to be assigned.</li>
+  </ol>
+  <button id="sample">↓ &nbsp;Demo WAV</button>
+</dialog>
+</body>
+</html>

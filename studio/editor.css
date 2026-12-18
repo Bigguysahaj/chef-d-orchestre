@@ -1,0 +1,23 @@
+
+body{background:#fbf6e9;--ink:#391c12;--hot:#913b21;--paper:#fffaf2;--line:#ddd1c4;--soft:#665344;padding:14px 16px}
+header{height:42px;justify-content:flex-end}
+header svg,header span,header strong{display:none}
+header button{margin-left:0}
+.heading{margin:8px 0 14px}
+#board{background:linear-gradient(#391c12 145px, transparent 145px)}
+button:not(.hit){min-height:40px}
+dialog{position:fixed;top:50px;bottom:auto;margin:0 auto;max-height:440px;overflow:auto}
+#sample{display:block;margin:12px auto}
+@media(max-width:650px){
+  body{padding:4px 10px}
+  header{border:none;height:38px}
+  .title{min-width:100%;max-width:100%}
+  .tools span:last-child{font-size:13px}
+  .inspector{margin:10px 0}
+  .switch{order:1}
+  .switch button{padding:0 6px}
+  .transport{gap:8px}
+  label{font-size:14px}
+  #side{width:83px}
+  #side div{padding-left:5px;gap:5px}
+}

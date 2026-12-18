@@ -1,0 +1,135 @@
+"""Run against the served editor. Playwright and mido are test dependencies only."""
+import json
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import wave
+
+import mido
+from playwright.sync_api import sync_playwright
+
+URL = os.getenv("GROOVE_URL", "http://127.0.0.1:8714/")
+NOTES = {"kick": 36, "snare": 38, "hat": 42}
+
+
+def run(page, folder):
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.set_default_timeout(4000)
+    page.goto(URL)
+    click = page.click
+
+    def number(control, value):
+        page.fill(control, str(value))
+        page.press(control, "Tab")
+
+    def download(control):
+        with page.expect_download() as result:
+            click(control)
+        path = folder / result.value.suggested_filename
+        result.value.save_as(path)
+        return path
+
+    def save():
+        return json.loads(download("#save").read_text())
+
+    def check_midi(data):
+        midi = mido.MidiFile(download("#midi"))
+        time = 0
+        actual = []
+        marker = None
+        for msg in midi:
+            time += msg.time
+            if msg.type == "marker":
+                marker = time
+            if msg.type == "note_on" and msg.velocity:
+                assert msg.channel == 9
+                actual.append((msg.note, msg.velocity, time))
+        assert abs(marker - data["firstBeat"]) <= .002
+        expected = [(NOTES[e["voice"]], e["velocity"], e["time"]) for e in data["events"]]
+        assert len(expected) == len(actual)
+        worst = 0
+        for a, b in zip(sorted(actual), sorted(expected)):
+            assert a[:2] == b[:2]
+            worst = max(worst, abs(a[2] - b[2]))
+        print(f"MIDI: {len(actual)} events. Max error {worst * 1000:.4f} ms")
+        assert worst <= .002
+
+    assert page.locator(".hit").count() == 27
+    click("#play")
+    page.wait_for_function('parseFloat(document.querySelector("#clock").value) > .1')
+    click("#b")
+    assert page.get_attribute("#b", "aria-pressed") == "true"
+    assert page.evaluate("source.buffer.getChannelData(0).some(x => x !== 0)")
+    click("#a")
+    click("#play")
+    assert "Play" in page.inner_text("#play")
+    click("#wave")
+    assert page.evaluate("Math.abs(position - 2)") < .02
+    number("#bpm", 97.5)
+    number("#first", 58)
+    data = save()
+    assert data["bpm"] == 97.5 and data["firstBeat"] == .058
+    assert any(x["time"] == .511 for x in data["events"])
+    check_midi(data)
+    click("#help")
+    demo = download("#sample")
+    click("dialog form button")
+    page.set_input_files("#audio", demo)
+    page.wait_for_selector(".pending .hit")
+    print("Demo WAV candidates", page.locator(".hit").count())
+    click("#midi")
+    assert "pending" in page.inner_text("#status")
+    page.keyboard.press("k")
+    assert page.locator(".kick .hit").count() == 1
+    assert page.input_value("#voice") == "pending"
+    click("#detect")
+    click("#undo")
+    page.set_input_files("#json", folder / "groove.json")
+    page.wait_for_selector(".hat .hit")
+    assert save() == data
+
+    wav = folder / "silent.wav"
+    with wave.open(str(wav), "wb") as f:
+        f.setparams((1, 2, 44100, 0, "NONE", ""))
+        f.writeframes(bytes(44100 * 4))
+    page.set_input_files("#audio", wav)
+    page.wait_for_selector("#name:text('silent.wav')")
+    assert page.locator(".hit").count() == 0
+    click(".lane.kick")
+    page.select_option("#voice", "snare")
+    number("#time", 387)
+    number("#vel", 63)
+    click("#split")
+    click("#prev")
+    click("#merge")
+    assert page.locator(".hit").count() == 1
+    click("#undo")
+    click("#remove")
+    assert page.locator(".hit").count() == 1
+    box = page.locator(".hit").bounding_box()
+    page.mouse.move(box["x"] + 7, box["y"] + 13)
+    page.mouse.down()
+    page.mouse.move(box["x"] + 77, box["y"] + 62, steps=6)
+    page.mouse.up()
+    result = save()
+    assert len(result["events"]) == 1
+    event = result["events"][0]
+    assert event["voice"] == "hat" and event["time"] > .45 and event["velocity"] == 63
+    click("#split")
+    check_midi(save())
+    page.set_input_files("#json", {"name": "bad.json", "mimeType":"application/json", "buffer": b"{}"})
+    page.wait_for_selector("#status.error")
+    assert page.locator(".hit").count() == 2
+    click("#demo")
+    page.set_viewport_size({"width":390,"height":844})
+    assert page.evaluate("document.body.scrollWidth <= innerWidth")
+    assert not errors, errors
+    print("Browser flow passed")
+
+
+if __name__ == "__main__":
+    with sync_playwright() as playwright, TemporaryDirectory() as tmp:
+        browser = playwright.chromium.launch(executable_path=os.getenv("CHROMIUM"))
+        run(browser.new_page(), Path(tmp))
+        browser.close()
