@@ -4,6 +4,12 @@ Feed flavour a phrase. It names the musical flavour, shows the transformation th
 
 The idea comes from an AI rewrite of Cowboy Bebop's "Rush" as drum & bass: the saxophone line was transcribed and turned upside down into a new bassline. **That recording is copyrighted. This repository does not contain it, and it must not.** Tests synthesize a short phrase in D Dorian. `runs/` is gitignored. Nothing here publishes to X, YouTube, SoundCloud, or anywhere else. Exports stay on disk.
 
+## Reconstruct a short drum loop
+
+Open [groove/index.html](groove/index.html) in a **local checkout**, or run `python -m http.server 8714 --bind 127.0.0.1 --directory groove` and visit [localhost](http://127.0.0.1:8714/). The browser editor works independently of the five-stage CLI. Start with the generated two-bar example, edit its hits and switch A/B as it plays. Imported WAVs get timing candidates. You choose the drums by ear. JSON and MIDI keep the played timing.
+
+[Editor guide and tests](groove/README.md) · [Reconstruction glossary](docs/GLOSSARY.md) · [Product experiments](docs/ROADMAP.md)
+
 ## Pipeline
 
 ```mermaid
