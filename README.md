@@ -4,7 +4,20 @@ Feed flavour a phrase. It names the musical flavour, shows the transformation th
 
 The idea comes from an AI rewrite of Cowboy Bebop's "Rush" as drum & bass: the saxophone line was transcribed and turned upside down into a new bassline. **That recording is copyrighted. This repository does not contain it, and it must not.** Tests synthesize a short phrase in D Dorian. `runs/` is gitignored. Nothing here publishes to X, YouTube, SoundCloud, or anywhere else. Exports stay on disk.
 
-## Try the listening room
+## Play and edit in React
+
+Use Node 22.13+ at the repository root. The browser app needs no Python.
+
+```sh
+npm ci && npm run build
+npm run preview
+```
+
+Open the local URL or open `dist/index.html` directly. Press **Play**, choose **+ Raise** on the selected note, then **Replay edit** and **Hear original**. Switch to Bass or Full beat and save a WAV. Open **Drum editor** to correct a separate loop and export JSON or MIDI. Edits stay in the tab until you reload.
+
+Use `npm run dev` during development. Run `npm test` for the note, audio and drum suites. See the [high-level design and browser checks](docs/HLD.md) and the [milestone roadmap](docs/MILESTONES.md). Voice-note import and track reconstruction are future work.
+
+## Try the original guided listening room
 
 After installing the engine, run `python studio/build.py` and open `runs/Phrase-studio.html`. Follow the four-bar melody into the bassline, change a note, audition each layer or save a WAV. The same document includes the drum editor. See the [studio guide](studio/README.md) for controls and browser checks.
 
