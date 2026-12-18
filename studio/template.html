@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#24110c">
+<title>Chef d’Orchestre · Listening room</title>
+<link rel="icon" href="data:,">
+<style>STUDIO_CSS</style>
+</head>
+<body>
+<header>
+  <div class="brand"><i aria-hidden="true"></i>Chef d’Orchestre</div>
+  <button class="ghost" id="home">Skip to studio</button>
+</header>
+<main>
+<section id="guide">
+  <div class="room" aria-hidden="true">
+    <div class="lights"><i></i><i></i><i></i></div>
+    <div class="cabinet"><i></i><i></i></div>
+    <div class="horn"></div>
+    <div class="deck"></div>
+    <div class="dots"></div>
+  </div>
+  <div class="question">
+    <div class="step"><span id="step"></span><i></i><i></i></div>
+    <h1 tabindex="-1" id="prompt"></h1>
+    <p id="sub"></p>
+    <div id="options"></div>
+    <button class="ghost" id="back">Back</button>
+  </div>
+</section>
+<section hidden id="studio">
+  <div class="top">
+    <div><span class="eyebrow">Phrase studio &nbsp; / &nbsp; D Dorian</span>
+      <h1 tabindex="-1" id="title">From melody to bass</h1>
+    </div>
+    <button id="toDrums" class="ghost">Groove editor</button>
+  </div>
+  <div class="panel">
+    <div class="mixer">
+      <button id="play" class="solid">Play</button>
+      <div id="layers" role="group" aria-label="Listen to">
+        <button data-mode="melody">Melody</button><button data-mode="bass">Bass</button><button data-mode="mix">Full beat</button>
+      </div>
+      <label>Tempo <input id="tempo" type="number" inputmode="numeric" min="60" max="210" value="172"> BPM</label>
+    </div>
+    <div id="score">
+      <div class="track">Melody <span>Source</span></div>
+      <div class="plot" id="upper"></div>
+      <div class="track">Bass <span>Inverted</span></div>
+      <div class="plot" id="lower"></div>
+      <div id="picks" role="group" aria-label="Select a note pair"></div>
+      <i id="needle"></i>
+    </div>
+    <div class="detail">
+      <div class="lesson">
+        <span class="eyebrow" id="which"></span>
+        <h2 id="pair"></h2>
+        <p id="explain"></p>
+      </div>
+      <div class="tools">
+        <div class="tune"><button id="down" aria-label="Lower melody by one scale step">−</button>
+          <span id="note"></span><button id="up" aria-label="Raise melody by one scale step">+</button>
+        </div>
+        <button id="pairPlay">Hear pair</button>
+        <button id="reset">Reset</button>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <p id="hint" role="status">Select a note and change its pitch. The bass mirrors each step around D.</p>
+    <button id="export" class="solid">Save WAV</button>
+    <button id="engine" class="ghost">How it works</button>
+  </div>
+</section>
+<section hidden id="drums">
+  <div class="top"><h1 tabindex="-1" id="drumTitle">Groove editor</h1><button id="toMusic" class="ghost">Phrase studio</button></div>
+  <iframe title="Local drum loop workbench" id="editor" srcdoc="EDITOR_HTML"></iframe>
+</section>
+</main>
+<dialog>
+  <form method="dialog"><button>Close</button></form>
+  <h2>Inside the arrangement</h2>
+  <p>The demo starts with the engine’s four-bar D Dorian phrase at 100 BPM. It turns the notes around D within the scale, then drops them into the bass register. The full beat adds the engine’s two-step drum pattern at 172 BPM.</p>
+  <p>Switch layers to hear each part. Set the same tempo on two layers to compare them beat for beat. Save WAV renders the selected layer at its current tempo.</p>
+  <p>The note map and drum events come from the original Python engine. This browser synthesizes a lighter version. For melody extraction from recordings, full-length FLAC, stems and video, use the Python CLI.</p>
+  <p>The groove editor works separately on drum WAVs. Its edits stay in that tab until you save JSON or MIDI.</p>
+</dialog>
+<script>GROOVE_JS</script>
+<script>
+const demoData = STUDIO_DATA;
+STUDIO_JS
+</script>
+<!-- FONT_LICENSE -->
+</body>
+</html>
