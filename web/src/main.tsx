@@ -1,3 +1,4 @@
+import { MelodyLab } from './MelodyLab'
 import notices from '../NOTICE.txt?raw'
 import license from '../../studio/OFL.txt?raw'
 import { StrictMode, useEffect, useRef, useState } from 'react'
@@ -8,6 +9,7 @@ import { Transport } from './transport.ts'
 import { Score } from './Score'
 import { Drums } from './Drums'
 import './style.css'
+import './lab.css'
 
 type Take = 'edit' | 'original' | 'pair'
 
@@ -21,6 +23,7 @@ function Studio() {
   const [beat, setBeat] = useState(-1)
   const [played, setPlayed] = useState(false)
   const [message, setMessage] = useState('')
+  const [lab, setLab] = useState(false)
   const [drums, setDrums] = useState(false)
   const [loaded, setLoaded] = useState(false)
   const info = useRef<HTMLDialogElement>(null)
@@ -85,7 +88,7 @@ function Studio() {
   }
 
   function shortcuts(e: React.KeyboardEvent) {
-    if (drums || e.repeat || e.altKey || e.ctrlKey || e.metaKey || info.current?.open) return
+    if (drums || lab || e.repeat || e.altKey || e.ctrlKey || e.metaKey || info.current?.open) return
     if (e.target instanceof HTMLInputElement && e.key !== 'Escape') return
     if (e.key === 'Escape') stop()
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
@@ -102,11 +105,12 @@ function Studio() {
   return <div onKeyDown={shortcuts} className="shell mx-auto">
     <header className="flex items-center justify-between gap-2">
       <div className="brand flex items-center gap-2.5"><i aria-hidden="true" />Chef d’Orchestre</div>
-      <button className="ghost" onClick={switchWorkspace}>{drums ? 'Melody studio' : 'Drum editor'}</button>
+      {lab ? <button className="ghost" onClick={() => setLab(false)}>Melody studio</button> : <button className="ghost" onClick={switchWorkspace}>{drums ? 'Melody studio' : 'Drum editor'}</button>}
     </header>
     <main>
       {loaded && <Drums visible={drums} />}
-      <section hidden={drums}>
+      <MelodyLab visible={lab} />
+      <section hidden={drums || lab}>
         <div className="intro relative">
           <div className="art" aria-hidden="true">
             <div className="lights"><i/><i/><i/></div><div className="speaker"/><div className="cone"/>
@@ -121,6 +125,7 @@ function Studio() {
               {edited && <button className="ghost compare" onClick={() => playing === 'original' ? stop() : play('original')}>
                 {playing === 'original' ? 'Stop original' : 'Hear original'}
               </button>}
+              <button className="ghost lab-open" onClick={() => {stop(); setLab(true); window.scrollTo(0,0)}}>Hum or import</button>
               <label className="loop flex items-center gap-2"><input type="checkbox" checked={loop}
                 onChange={e => {stop();setLoop(e.target.checked)}} />Loop</label>
             </div>

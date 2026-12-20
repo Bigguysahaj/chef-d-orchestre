@@ -1,0 +1,42 @@
+.lab-heading { padding: 26px 0 18px; }
+.lab-heading h1 { font-size: clamp(30px,4.5vw,56px); overflow-wrap: anywhere; }
+.choose { max-width: 760px; padding: clamp(22px,4vw,44px); }
+.choose p { max-width: 60ch; margin: 14px 0; }
+.choose .actions { margin: 22px 0 8px; }
+.choose .actions p { margin: 0; }
+.choose .privacy { color: #72462e; font-size: 14px; border-top: 1px solid #ddc8ac; padding-top: 16px; }
+.takes { margin-bottom: 20px; }
+.takes button { height: 48px; min-width: 128px; font-size: 16px; }
+.timeline { overflow-x: auto; overscroll-behavior-inline: contain; border-radius: 12px; background: #f6e8cd; }
+.roll-caption { font-size: 14px; margin-bottom: 10px; color: #694027; }
+.roll { position: relative; height: 202px; overflow: hidden; }
+.roll svg { background: #3f1f10; color: #ffa74e; }
+.roll > span { position: absolute; top: 50px; bottom: 0; border-left: 1px solid #e3c9a3; padding: 4px; font-size: 12px; }
+.roll button { position: absolute; min-height: 38px; box-shadow: inset 0 0 0 1px #ffedce; background: #93401c; color: white; font-size: 13px; border-radius: 9px; overflow: hidden; }
+.roll button[aria-pressed=true] { background: #341609; box-shadow: inset 0 0 0 3px #ffac33; }
+.roll .ringing { background: #ffb641; color: #38180b; }
+.roll > i { position: absolute; top: 0; bottom: 0; width: 2px; background: #f56010; pointer-events: none; }
+.lab .inspector button[aria-label] { border: 1px solid #a58063; width: 44px; font-size: 22px; }
+.lab .inspector h2 { min-width: 72px; text-align: center; }
+.lab .timing { font-size: 14px; }
+.lab .timing input { width: 94px; margin-left: 8px; text-align: center; border: 1px solid #ba9473; background: #fffcf5; border-radius: 10px; min-height: 44px; font-size: 16px; }
+.lab .tools { padding: 10px 0; }
+.lab .tools button { color: #7f2e0d; background: #f4e1c4; padding: 0 16px; }
+.lab summary { cursor: pointer; padding: 12px 0; font-size: 14px; font-weight: 600; border-top: 1px solid #ddc8ac; }
+.lab details p, .empty { margin: 10px 0; }
+.exports { margin: 18px 0; }
+.lab > [role=status]:not(:empty) { margin: 10px 0; padding: 14px; background: #2b100a; border-radius: 10px; }
+@media (max-width:760px) {
+  .choose .actions button { flex: auto; padding: 0 12px; }
+  .takes button { flex: 1; min-width: 0; font-size: 14px; padding: 0 5px; }
+  .lab .timing label { flex: 1; }
+  .lab .timing input { display: block; width: 100%; margin: 4px 0 0; }
+  .lab .tools { gap: 5px; }
+  .lab .tools button { flex: auto; font-size: 13px; padding: 0 7px; }
+  .lab .exports button { flex: auto; }
+  .roll-caption { font-size: 13px; }
+  .lab-heading { padding: 16px 0; }
+  .transport:has(.compare) .lab-open { order: 3; }
+  .transport:has(.compare) .loop { order: 2; }
+  .lab .timing label { min-width: 100px; }
+}
