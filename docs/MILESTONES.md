@@ -22,9 +22,9 @@ Start with a short, single-voice recording made by the musician. The [local melo
 
 **Out of scope.** Uploaded extraction, an always-on service and automatic processing of multiple simultaneous voices.
 
-## 4 · A short track excerpt, planned
+## 4 · A short track excerpt
 
-Use 10–20 seconds from a track the musician owns or has permission to process. Select a target such as the main riff or drum part. Keep source playback beside proposed events, with manual controls for missed attacks, overlaps, pitch and timing. Keep the unedited pass for comparison.
+Use 10–20 seconds from a track the musician owns or has permission to process. The target is one prominent lead. [Amber Steps](MELODY.md#rebuild-a-short-track) exercises the shared correction grid on a 12-second mix. Compare source, unedited pass and revised notes independently or within the selected region. Timing edits prevent overlapping notes. Use the separate drum editor for rhythm work.
 
 **Acceptance test.** Hand-label one permitted excerpt. Record missing and extra events and corrections per bar. Compare source and reconstruction, correct the chosen part, save and reopen it, then check the exported notes against the corrected grid. Have the musician confirm the result is usable. Record unresolved passages explicitly.
 

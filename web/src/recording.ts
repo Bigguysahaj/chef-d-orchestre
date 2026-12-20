@@ -7,8 +7,8 @@ export type Clip = { samples: Float32Array<ArrayBuffer>; id: string; duration: n
 // Match the decoded, mono source when reopening an event file. This checksum
 // catches accidental mismatches, it is not an authentication mechanism.
 export function clip(samples: Float32Array<ArrayBuffer>, name: string): Clip {
-  if (samples.length < rate * .35 || samples.length > rate * 10)
-    throw Error('Use a recording between 0.35 and 10 seconds.')
+  if (samples.length < rate * .35 || samples.length > rate * 20)
+    throw Error('Use a recording between 0.35 and 20 seconds.')
   let checksum = 2166136261
   for (let i = 0; i < samples.length; i++) {
     const n = Math.round(Math.min(1, Math.max(-1, samples[i])) * 32768)
@@ -21,10 +21,25 @@ export function clip(samples: Float32Array<ArrayBuffer>, name: string): Clip {
 
 export async function decode(file: Blob, name: string) {
   if (!file.size || file.size > 12 * 1024 * 1024) throw Error('Choose a non-empty audio file up to 12 MB.')
+  const bytes = await file.arrayBuffer()
+  // Reopen our exact 48 kHz mono PCM format without a platform decoder.
+  // Some browsers divide positive samples by 32767, changing the clip ID.
+  const view = new DataView(bytes)
+  const u16 = (i:number) => view.getUint16(i,true)
+  const u32 = (i:number) => view.getUint32(i,true)
+  const tag = (i:number, s:string) => new TextDecoder().decode(new Uint8Array(bytes,i,s.length)) === s
+  if (bytes.byteLength >= 44 && bytes.byteLength % 2 === 0 && tag(0,'RIFF') && tag(8,'WAVEfmt ') &&
+      u32(4) === bytes.byteLength-8 && u32(16) === 16 && u16(20) === 1 && u16(22) === 1 &&
+      u32(24) === rate && u16(32) === 2 && u16(34) === 16 && tag(36,'data') &&
+      u32(40) === bytes.byteLength-44) {
+    const samples = new Float32Array(u32(40)/2)
+    for (let i=0; i<samples.length; i++) samples[i] = view.getInt16(44+i*2,true)/32768
+    return clip(samples, name)
+  }
   const context = new OfflineAudioContext(1, 1, rate)
   let buffer: AudioBuffer
   try {
-    buffer = await context.decodeAudioData(await file.arrayBuffer())
+    buffer = await context.decodeAudioData(bytes)
   } catch {
     throw Error('Cannot decode this audio. Try a short PCM WAV or the example.')
   }

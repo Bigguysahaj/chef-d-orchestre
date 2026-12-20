@@ -3,6 +3,7 @@ import { nameOf } from './model.ts'
 import { Transport } from './transport.ts'
 import { transcribe, type Note } from './transcribe.ts'
 import { decode, midiFile, minimum, project, readNotes, synth, type Clip } from './recording.ts'
+import { excerpt } from './excerpt.ts'
 import { hum } from './examples.ts'
 import { wav } from './audio.ts'
 import { Recorder } from './Recorder'
@@ -26,6 +27,7 @@ export function MelodyLab({visible}: {visible: boolean}) {
   const [busy, setBusy] = useState(false)
   const [history, setHistory] = useState<{notes:Note[]; index:number}[]>([])
   const [index, setIndex] = useState(0)
+  const [focus, setFocus] = useState(false)
   const [take, setTake] = useState<Take>()
   const [time, setTime] = useState(-1)
   const [message, setMessage] = useState('')
@@ -53,6 +55,7 @@ export function MelodyLab({visible}: {visible: boolean}) {
       const source = await get()
       const first = transcribe(source.samples)
       setEdit({source, first, notes:first})
+      setFocus(false)
       setHistory([])
       setIndex(0)
       setPicker(false)
@@ -70,8 +73,12 @@ export function MelodyLab({visible}: {visible: boolean}) {
       kind === 'Note' ? synth([{...note, start:0, end:420}], 21600) :
       synth(kind === 'First pass' ? first : notes, source.samples.length)
     setTake(kind)
-    transport.play(data, kind === 'Note' ? 0 : Math.ceil(source.duration/20), false,
-      tick => setTime(20*tick), stop).catch(() => {
+    const region = focus && current && kind !== 'Note'
+    const start = region ? Math.max(0,current.start-200) : 0
+    const end = region ? Math.min(source.duration,current.end+200) : source.duration
+    const audio = region ? data.slice(48*start,48*end) : data
+    transport.play(audio, kind === 'Note' ? 0 : Math.ceil((end-start)/20), false,
+      tick => setTime(start+20*tick), stop).catch(() => {
         stop()
         setMessage('Allow sound in this browser and try again.')
       })
@@ -138,17 +145,18 @@ export function MelodyLab({visible}: {visible: boolean}) {
     if (e.key === 'ArrowLeft' && index) choose(index-1)
   }}>
     <div className="lab-heading flex flex-wrap items-center justify-between gap-3">
-      <h1>{picker ? 'Hum a tune' : source?.name}</h1>
+      <h1>{picker ? 'Find the melody' : source?.name}</h1>
       {edit && !busy && <button className="ghost" onClick={() => {stop();setPicker(!picker);setMessage('')}}>
         {picker ? 'Back to notes' : 'New audio'}
       </button>}
     </div>
     {picker && <div className="paper choose">
-      <h2>Turn a hum into notes</h2>
-      <p>Hum one clear tune in a quiet room. Leave a little space between notes. Choose audio to find the notes automatically.</p>
+      <h2>Start with one clear tune</h2>
+      <p>Hum a few notes or choose a 10–20 second clip you own or have permission to use. A clear lead works best. Loud backing parts can confuse the first pass.</p>
       {edit && <p>Opening new audio replaces these edits. Save your notes first.</p>}
       <div className="actions flex flex-wrap gap-2">
         <button className="pair" disabled={busy} onClick={() => convert(hum)}>Try sample hum</button>
+        <button disabled={busy} onClick={() => convert(excerpt)}>Try 12s track</button>
         <button disabled={busy} onClick={() => audio.current?.click()}>Open audio</button>
         <input hidden ref={audio} type="file" accept="audio/*,.wav" aria-label="Import audio" onChange={e => {
           const file = e.target.files?.[0]
@@ -158,7 +166,8 @@ export function MelodyLab({visible}: {visible: boolean}) {
         {visible && !busy && <Recorder disabled={busy} onAudio={blob => convert(() => decode(blob,'My hum'))}
           onStart={() => setMessage('')}/>}
       </div>
-      <p className="privacy">Your sound stays in this tab. Use WAV or browser-supported audio up to 10 seconds and 12 MB. Recording stops after 9 seconds.</p>
+      <p>Both examples are synthesized here. Choosing audio starts local analysis. Only one note is estimated at a time.</p>
+      <p className="privacy">Your sound stays in this tab. Use WAV or browser-supported audio up to 20 seconds and 12 MB. Recording stops after 9 seconds.</p>
     </div>}
     {!picker && edit && source && <>
       <div className="takes flex flex-wrap gap-2">
@@ -166,8 +175,10 @@ export function MelodyLab({visible}: {visible: boolean}) {
           <button key={kind} className={take === kind || !take && kind === 'Source' ? 'primary' : 'ghost'}
             disabled={kind === 'Rebuild' ? !notes.length : kind === 'First pass' && !edit.first.length}
             aria-pressed={take === kind} onClick={() => play(kind)}>
-            {take === kind ? 'Stop' : kind}
+            {take !== kind && <i className="triangle" aria-hidden="true"/>}{take === kind ? 'Stop' : kind}
           </button>)}
+        <label className="region"><input type="checkbox" checked={focus && !!current} disabled={!current}
+          onChange={e => {stop();setFocus(e.target.checked)}} />Play selected section only</label>
       </div>
       <div className="paper">
         <div className="roll-caption flex justify-between gap-2">
@@ -223,8 +234,9 @@ export function MelodyLab({visible}: {visible: boolean}) {
             setMessage('')
           }}>Undo</button>
         </div>
+        {source.name === 'Amber Steps' && <p className="tip">Listen to the long A4 near 3.75 s. There are two attacks. Try Split, then set the second start to 4500 ms.</p>}
         <details><summary>How to correct and reopen a tune</summary>
-          <p>Source plays the recording. Rebuild plays this grid. First pass plays the untouched estimate. Each starts at the beginning. Scroll sideways for later notes.</p>
+          <p>Source plays the recording. Rebuild plays this grid. First pass plays the untouched estimate. Select a note and check Play selected section only to compare a short window with 200 ms on either side. Otherwise each starts at the beginning. Scroll sideways for later notes.</p>
           <p>Change pitch by one half step, or enter start and end times in milliseconds. Add fills the next free gap. Merge next keeps the first pitch and fills the gap. Only one note can sound at a time.</p>
           <p>Save the source WAV and JSON before closing. Open the same source, then load JSON. The JSON contains notes only. WAV and MIDI below play the corrected tune.</p>
         </details>
