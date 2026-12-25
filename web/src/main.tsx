@@ -46,6 +46,12 @@ function Studio() {
     document.querySelector<HTMLElement>('.column[aria-pressed=true]')?.focus()
   })
 
+  // Listen on the window: focus is on the page body after a click on text or a fresh load.
+  useEffect(() => {
+    window.addEventListener('keydown', shortcuts)
+    return () => window.removeEventListener('keydown', shortcuts)
+  })
+
   function stop() {
     transport.stop()
     setPlaying(null)
@@ -101,8 +107,8 @@ function Studio() {
     setTimeout(() => URL.revokeObjectURL(link.href), 30000)
   }
 
-  function shortcuts(e: React.KeyboardEvent) {
-    if (drums || lab || e.altKey || e.ctrlKey || e.metaKey || info.current?.open) return
+  function shortcuts(e: KeyboardEvent) {
+    if (drums || lab || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || info.current?.open) return
     if (e.target instanceof HTMLInputElement && e.key !== 'Escape') return
     if (e.key === 'Escape') stop()
     const column = (e.target as HTMLElement).closest<HTMLElement>('.column')
@@ -135,7 +141,7 @@ function Studio() {
     : played ? 'Raise or lower a note. Hear the bass move too.'
     : 'Press Play. Change one note, then listen again.'
 
-  return <div onKeyDown={shortcuts} className="shell mx-auto">
+  return <div className="shell mx-auto">
     <header className="flex items-center justify-between gap-2">
       <div className="brand flex items-center gap-2.5"><i aria-hidden="true" />Chef d’Orchestre</div>
       <button className="ghost" onClick={lab ? () => setLab(false) : switchWorkspace}>{drums || lab ? 'Melody studio' : 'Drum editor'}</button>
