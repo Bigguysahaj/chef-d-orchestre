@@ -1,0 +1,56 @@
+.guide {
+  border-block: 1px solid var(--line, #dcdad5);
+  background: var(--paper, #ffffff);
+  color: var(--ink, #232323);
+}
+.guide summary {
+  display: flex; align-items: center; justify-content: space-between;
+  min-height: 44px; padding: 0 4px; cursor: pointer; list-style: none;
+  font: 400 18px/1.2 var(--serif, Georgia, serif);
+}
+.guide summary::-webkit-details-marker { display: none; }
+.guide summary::after {
+  content: ""; width: 9px; height: 9px; margin: 0 6px 0 12px;
+  border: solid currentColor; border-width: 0 2px 2px 0;
+  transform: translateY(-3px) rotate(45deg);
+}
+.guide[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.guide summary:focus-visible { outline: 3px solid var(--ink, #232323); outline-offset: -3px; box-shadow: none; }
+
+.guide ol {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line, #dcdad5);
+}
+.guide li {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 6px 2px 5px; text-align: center;
+}
+.guide li + li { border-left: 1px solid var(--line, #dcdad5); }
+.guide svg {
+  width: 56px; height: 40px; overflow: visible;
+  fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+}
+.guide .accent { stroke: var(--rust, #b23a1e); }
+.guide .solid { fill: var(--rust, #b23a1e); }
+.guide .ink { fill: currentColor; }
+.guide .mask { fill: var(--paper, #ffffff); }
+.guide .fine { stroke: var(--soft, #5f5d59); stroke-width: .7; }
+.guide .dashed { stroke-dasharray: 2 2.6; }
+.guide .number {
+  position: absolute; top: 5px; left: 3px; display: grid; place-items: center;
+  width: 17px; height: 17px; border-radius: 50%;
+  font-size: 12px; line-height: 1; font-weight: 600; color: var(--soft, #5f5d59);
+}
+.guide .label { font-size: 12px; line-height: 14px; color: var(--soft, #5f5d59); }
+
+/* Current step: a filled number, a rule along the top and bold text, so colour is never the only cue. */
+.guide [aria-current] { box-shadow: inset 0 3px var(--rust, #b23a1e); }
+.guide [aria-current] .number { background: var(--rust, #b23a1e); color: var(--paper, #ffffff); }
+.guide [aria-current] .label { font-weight: 700; color: var(--ink, #232323); }
+
+@media (min-width: 761px) {
+  .guide li { flex-direction: row; justify-content: center; gap: 14px; padding: 12px 8px 12px 26px; text-align: left; }
+  .guide svg { flex: none; width: 70px; height: 50px; }
+  .guide .number { top: 10px; left: 8px; width: 20px; height: 20px; font-size: 13px; }
+  .guide .label { font-size: 15px; line-height: 20px; }
+}

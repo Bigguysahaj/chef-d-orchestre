@@ -1,0 +1,72 @@
+/* The embedded drum editor's white look. It loads after groove/style.css and
+   studio/editor.css. The iframe is its own document, so it needs its own tokens. */
+:root,body{--paper:#fff;--ink:#232323;--soft:#5f5d59;--line:#dcdad5;--wash:#f6f5f2;--rust:#b23a1e;--hot:var(--rust);--edge:#8a8782;--serif:Quattrocento,Georgia,serif}
+body{background:var(--paper);color:var(--ink);max-width:none;padding:4px}
+h1,h2{font-family:var(--serif);letter-spacing:-.02em}
+h1{font-size:28px}
+h2{font-size:26px}
+header{height:auto;border:none}
+.heading{margin:0 0 16px}
+.caps{font:600 13px system-ui,sans-serif;letter-spacing:0;text-transform:none}
+output,input{font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+
+button:not(.hit),input,select{height:44px;min-height:44px;background:var(--paper);border-color:var(--edge);border-radius:6px}
+button:not(.hit):hover:enabled{filter:none;background:var(--wash);border-color:var(--ink)}
+header button{border:none}
+button.dark:not(.hit),button.dark:hover:enabled:not(.hit){background:var(--ink);border-color:var(--ink)}
+#play,#play:hover:enabled{background:var(--rust);border-color:var(--rust)}
+#play{width:112px}
+#remove,#status.error{color:var(--rust)}
+.group button{width:44px}
+.switch{padding:0;background:none;border-radius:6px}
+.switch button{border:1px solid var(--edge)}
+.switch #a{border-radius:6px 0 0 6px;border-right:none}
+.switch #b{border-radius:0 6px 6px 0}
+.switch button[aria-pressed=true],.switch button[aria-pressed=true]:hover{background:var(--ink);border-color:var(--ink)}
+
+.panel{border-color:var(--line);border-radius:8px;background:var(--paper);box-shadow:none}
+.scroll{border-block:1px solid var(--line)}
+.scroll:focus-visible{outline-offset:-3px}
+
+/* The waveform is drawn in pale ink for a dark board; inverting it prints it on white. */
+#wave{filter:grayscale(1) invert(1)}
+#board{background:linear-gradient(var(--wash) 145px,transparent 145px)}
+#side{background:var(--paper);border-right:1px solid var(--line)}
+#side div.source{background:var(--wash);color:var(--soft)}
+#lanes{border-top:1px solid var(--line)}
+#side div.source{border-bottom:1px solid var(--line);height:146px}
+.grid{background:#efeeeb}
+.grid.beat{background:var(--line)}
+.grid.bar{background:var(--edge)}
+#cursor{background:var(--rust)}
+#cursor::before{border-top-color:var(--rust)}
+
+/* Rows name the voice, so colour is free to mark the selected hit. Hollow = still to assign. */
+.kick,.snare,.hat,.pending{--color:var(--ink)}
+#side div.pending:not(.source)::before,.pending .hit{background:var(--paper);border:2px solid var(--ink)}
+.hit{border-radius:3px;box-shadow:0 0 0 1px var(--paper)}
+.hit::after{content:"";position:absolute;inset:-11px 0}
+.hit[aria-pressed=true]{top:5px;height:38px;outline:none;background:var(--rust);border-color:var(--rust)}
+.hit[aria-pressed=true]::after{inset:-5px 0}
+.hit:focus-visible,.hit[aria-pressed=true]:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media(pointer:coarse){.hit:not([aria-pressed=true])::after{inset:-11px -5px}}
+
+dialog{border:1px solid var(--edge);border-radius:8px}
+dialog::backdrop{background:#23232399}
+
+@media(max-width:650px){
+  input,select{font-size:16px}
+  .switch{order:0;flex:1 0 100%}
+  .switch button{flex:1}
+  .transport label,.inspector label{flex-direction:column;align-items:stretch;gap:4px}
+  .transport label{flex:1}
+  .inspector{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}
+  .inspector .group{grid-column:1/-1;margin:0}
+  .group output{flex:1;text-align:center}
+  .inspector button{padding:0 4px}
+  #bpm,#first,#time,#vel,#voice{width:100%}
+  #voice{padding:0 4px}
+  dialog{padding:18px}
+  ol{padding-left:22px}
+}

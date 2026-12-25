@@ -2,13 +2,17 @@ import { useEffect, useRef } from 'react'
 import html from '../../groove/index.html?raw'
 import style from '../../groove/style.css?raw'
 import theme from '../../studio/editor.css?raw'
+import look from './drums.css?raw'
+import serif from '../../studio/quattrocento.woff2?inline'
 import engine from '../../groove/engine.js?raw'
 import app from '../../groove/app.js?raw'
+
+const font = `@font-face{font-family:Quattrocento;src:url(${serif}) format("woff2")}`
 
 // Keep the existing, independently tested editor isolated. Only trusted repository
 // files become markup. Local WAV/JSON data never enters this document builder.
 const documentSource = html
-  .replace('<link rel="stylesheet" href="style.css">', () => '<style>' + style + theme + '</style>')
+  .replace('<link rel="stylesheet" href="style.css">', () => '<style>' + style + theme + font + look + '</style>')
   .replace(/<script defer src="(engine|app).js"><\/script>/g, '')
   .replace('</body>', () => `<script>${engine}</script><script>${app}</script>
     <script>
@@ -45,7 +49,7 @@ export function Drums({ visible }: { visible: boolean }) {
 
   return <section hidden={!visible} className="py-6">
     <h1 className="mb-2">Drum editor</h1>
-    <p className="mb-5 text-orange-100">Try the demo or open a short drum WAV. Your audio stays in this tab.</p>
-    <iframe className="block w-full rounded-2xl border-0" ref={ref} title="Drum loop editor" srcDoc={documentSource} />
+    <p className="mb-5 text-[var(--soft,#5f5d59)]">Try the demo or open a short drum WAV. Your audio stays in this tab.</p>
+    <iframe className="block w-full border-0" ref={ref} title="Drum loop editor" srcDoc={documentSource} />
   </section>
 }

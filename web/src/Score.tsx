@@ -31,18 +31,20 @@ export function Score({ notes, selected, beat, select }: Props) {
       <svg className="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         {[false, true].map(lower => <polyline key={String(lower)}
           points={view.map((step, i) => [(i + .5) * 100 / view.length, y(step, lower)].join(',')).join(' ')}
-          fill="none" stroke={lower ? '#6f5350' : '#c7642d'} strokeWidth="2" vectorEffect="non-scaling-stroke" />)}
+          className={lower ? 'bass' : undefined} vectorEffect="non-scaling-stroke" />)}
       </svg>
       {view.map((value, i) => {
         const index = i + start
         const { melody, bass } = pair(value)
-        return <button type="button" key={index}
+        const edited = value !== original[index]
+        return <button type="button" key={index} data-index={index}
           className={'column' + (beat === index ? ' sounding' : '')}
           aria-label={`Note ${index + 1}, ${nameOf(melody)} and bass ${nameOf(bass)}`}
+          aria-description={edited ? 'Edited' : undefined}
           aria-pressed={selected === index} onClick={() => select(index)}>
           <span style={{ top: y(value, false) + '%' }}>{nameOf(melody)}</span>
           <span style={{ top: y(value, true) + '%' }}>{nameOf(bass)}</span>
-          {value !== original[index] && <i title="Edited note" />}
+          {edited && <i title="Edited note" />}
         </button>
       })}
     </div>
