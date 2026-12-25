@@ -121,6 +121,14 @@ def run(page, folder):
     page.set_input_files("#json", {"name": "bad.json", "mimeType":"application/json", "buffer": b"{}"})
     page.wait_for_selector("#status.error")
     assert page.locator(".hit").count() == 2
+    for control, value, time, velocity in [("#time", 500, .5, 97), ("#vel", 33, .511, 33)]:
+        click("#demo")
+        click('.hit[title="snare · 511 ms"]')
+        page.fill(control, str(value))
+        click('.hit[title="snare · 2511 ms"]')
+        assert page.input_value("#time") == "2511"
+        first = next(e for e in save()["events"] if e["voice"] == "snare")
+        assert (first["time"], first["velocity"]) == (time, velocity), (control, first)
     click("#demo")
     page.set_viewport_size({"width":390,"height":844})
     assert page.evaluate("document.body.scrollWidth <= innerWidth")
