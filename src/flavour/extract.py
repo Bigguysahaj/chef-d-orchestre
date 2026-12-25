@@ -89,6 +89,7 @@ def transcribe(audio: np.ndarray, sr: int) -> tuple[list[Note], str]:
 
 def transcribe_pyin(audio: np.ndarray, sr: int) -> list[Note]:
     hop = 256
+    frame = 2048  # librosa's default window, for pitch and onsets alike
     if len(audio) == 0:
         return []
     f0, voiced_flag, voiced_prob = librosa.pyin(
@@ -96,6 +97,7 @@ def transcribe_pyin(audio: np.ndarray, sr: int) -> list[Note]:
         fmin=librosa.note_to_hz("C3"),
         fmax=librosa.note_to_hz("C6"),
         sr=sr,
+        frame_length=frame,
         hop_length=hop,
         fill_na=np.nan,
     )
@@ -108,7 +110,7 @@ def transcribe_pyin(audio: np.ndarray, sr: int) -> list[Note]:
     onsets = librosa.onset.onset_detect(
         y=audio, sr=sr, units="time", hop_length=hop, backtrack=True
     )
-    boundaries = _onset_boundaries(onsets, times, midi)
+    boundaries = _onset_boundaries(onsets, times, midi, reach=frame / 2 / sr)
     onset_notes = _notes_between(boundaries, midi, times)
     run_notes = _notes_from_runs(midi, times)
     if len(onset_notes) >= len(run_notes) and len(onset_notes) >= 2:
@@ -303,7 +305,9 @@ def _median_midi(midi: np.ndarray, width: int) -> np.ndarray:
     return out
 
 
-def _onset_boundaries(onsets: np.ndarray, times: np.ndarray, midi: np.ndarray) -> list[float]:
+def _onset_boundaries(
+    onsets: np.ndarray, times: np.ndarray, midi: np.ndarray, reach: float
+) -> list[float]:
     boundaries = [0.0]
     for onset in onsets:
         if float(onset) - boundaries[-1] >= 0.08:
@@ -313,6 +317,13 @@ def _onset_boundaries(onsets: np.ndarray, times: np.ndarray, midi: np.ndarray) -
         boundaries.append(end)
     if len(boundaries) >= 2 and not np.any(np.isfinite(_slice(midi, times, boundaries[0], boundaries[1]))):
         boundaries = boundaries[1:]
+    elif len(boundaries) >= 2:
+        # Windows are centred, so a frame hears `reach` seconds ahead. Pitch can show up that
+        # much before its attack, and an onset no later than that may be sound from time 0.
+        pitched = times[np.isfinite(midi)][0]
+        attacks = onsets[(onsets > reach) & (onsets - reach < pitched) & (onsets < boundaries[1])]
+        if len(attacks):
+            boundaries[0] = float(attacks[-1])
     return boundaries
 
 
