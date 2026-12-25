@@ -162,3 +162,16 @@ def test_export_caption_transitions_and_decodable_streams(tmp_path, monkeypatch)
             assert labels[frame - 1:frame + 1] == [TITLES[i-1], TITLES[i]]
             assert 0 <= frame * SR - sample * 10 < SR
         _probe_clip(out / "05_export" / "preview.mp4", height, **captured)
+
+
+@pytest.mark.parametrize("kind, melody, bass", [
+    ("original", True, False), ("midi", True, False), ("bass", False, True),
+    ("drums", False, False), ("full", True, True), ("a", True, False), ("b", True, True),
+])
+def test_panels_light_only_for_audible_parts(kind, melody, bass):
+    mappings = [{"start_beat": 0, "duration_beats": 1, "original_midi": 62, "bass_midi": 38}]
+    image = video._draw_frame(1080, 1080, "", "", 0, 4, mappings, kind, 0)
+    # Skip the header, whose progress dots share the melody colour.
+    colours = {c for _, c in image.crop((0, 230, 1080, 1080)).getcolors(1 << 20)}
+    assert ((0xFF, 0xB7, 0x03) in colours) is melody
+    assert ((0x2E, 0xE6, 0xA6) in colours) is bass

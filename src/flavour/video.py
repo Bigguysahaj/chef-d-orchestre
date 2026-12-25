@@ -273,7 +273,7 @@ def _draw_frame(width, height, caption, footer, beat, phrase_beats, mappings, ki
         width - 96,
         panel_h,
         label_font,
-        kind in {"bass", "full", "drums", "b"},
+        kind in {"bass", "full", "b"},
     )
     return image
 
