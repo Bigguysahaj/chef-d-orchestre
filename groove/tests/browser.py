@@ -149,6 +149,33 @@ def run(page, folder):
         first = next(e for e in save()["events"] if e["voice"] == "snare")
         assert (first["time"], first["velocity"]) == (time, velocity), (control, first)
     click("#demo")
+    for control, value, time, velocity in [("#time", 500, .5, 97), ("#vel", 33, .5, 33)]:
+        hit = page.locator(".snare .hit").first
+        hit.click()
+        page.fill(control, str(value))
+        hit.click()
+        events = save()["events"]
+        first = next(e for e in events if e["voice"] == "snare")
+        assert (first["time"], first["velocity"]) == (time, velocity), (control, first)
+        assert len(events) == 27
+        assert page.input_value("#time") == "500"
+    click("#undo")
+    click("#undo")
+    assert page.is_disabled("#undo")
+    touch = page.context.browser.new_page(viewport={"width":390,"height":844}, has_touch=True)
+    touch.on("pageerror", lambda error: errors.append(str(error)))
+    touch.goto(URL)
+    hit = touch.locator(".snare .hit").first
+    hit.tap()
+    touch.fill("#time", "700")
+    hit.tap()
+    assert touch.input_value("#time") == "700"
+    assert touch.locator('.hit[title="snare · 700 ms"]').get_attribute("aria-pressed") == "true"
+    assert touch.locator(".hit").count() == 27
+    touch.locator(".lane.kick").tap(position={"x":5,"y":5})
+    assert touch.locator(".hit").count() == 28
+    touch.close()
+    click("#demo")
     page.set_viewport_size({"width":390,"height":844})
     assert page.evaluate("document.body.scrollWidth <= innerWidth")
     assert not errors, errors

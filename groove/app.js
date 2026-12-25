@@ -126,6 +126,7 @@ function inspector() {
   }
 }
 
+let pressedHit = false;
 function refresh() {
   state.events.sort((a,b) => a.time - b.time);
   $("bpm").value = state.bpm;
@@ -135,8 +136,10 @@ function refresh() {
     const lane = document.createElement("div");
     lane.className = "lane " + voice;
     lane.dataset.voice = voice;
+    lane.onpointerdown = e => pressedHit = e.target !== lane;
     lane.onclick = e => {
-      if (e.target === lane) edit(() => add(Groove.hit(timeAt(e), voice)));
+      // A saved time can move the hit away, so its click may land on the lane.
+      if (e.target === lane && !pressedHit) edit(() => add(Groove.hit(timeAt(e), voice)));
     };
     for (const event of state.events.filter(e => e.voice === voice)) {
       const el = document.createElement("button");
@@ -149,7 +152,7 @@ function refresh() {
       el.onpointerdown = e => {
         if (e.button !== 0) return;
         // Save a typed value to its own hit first. This may rebuild the hits.
-        if (event !== selected) document.activeElement.blur();
+        document.activeElement.blur();
         selected = event;
         inspector();
         const hit = document.querySelector('.hit[aria-pressed="true"]');
