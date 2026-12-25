@@ -178,6 +178,20 @@ def run(page, folder):
     click("#demo")
     page.set_viewport_size({"width":390,"height":844})
     assert page.evaluate("document.body.scrollWidth <= innerWidth")
+
+    phone = page.context.browser.new_page(viewport={"width":390,"height":844}, has_touch=True)
+    phone.set_default_timeout(4000)
+    phone.goto(URL)
+    phone.locator(".hat .hit").last.tap()
+    assert phone.inner_text("#index") == "27/27"
+    hidden = 0
+    for _ in range(26):
+        phone.tap("#prev")
+        labels = phone.locator("#side").bounding_box()
+        hit = phone.locator('.hit[aria-pressed="true"]').bounding_box()
+        hidden += hit["x"] < labels["x"] + labels["width"]
+    assert hidden == 0, f"Labels cover the selected hit after {hidden} of 26 taps"
+    phone.close()
     assert not errors, errors
     print("Browser flow passed")
 
