@@ -54,3 +54,38 @@ test('MIDI retains millisecond positions, pitch and trailing rest', () => {
   }
   assert.deepEqual(events, [[5,144,51],[350,128,51],[350,144,80],[17987,128,80],[20000,255,47]])
 })
+
+// A sung tone: off-key by a fixed amount, with a 5.5 Hz wobble, both in cents.
+function sung(pitches: number[], cents: number, wobble: number) {
+  const pcm = new Float32Array(rate*(pitches.length*.7+.5))
+  pitches.forEach((midi,k) => {
+    let phase = 0
+    const offset = Math.round((.2+k*.7)*rate)
+    for (let i = 0; i < rate*.52; i++) {
+      const t = i/rate
+      const pitch = midi + cents/100 + wobble/100*Math.sin(2*Math.PI*5.5*t)
+      phase += 2*Math.PI*440*2**((pitch-69)/12)/rate
+      pcm[offset+i] = Math.min(1,t*24,(.52-t)*20)*(.37*Math.sin(phase)+.18*Math.sin(2*phase)+.05*Math.sin(3*phase))
+    }
+  })
+  return pcm
+}
+const tune = [57,60,62,64,60]
+
+for (const wobble of [20,40])
+  test(`hum 40 cents off-key with ${wobble} cents of wobble keeps five notes`, () => {
+    for (const cents of [-40,40])
+      assert.deepEqual(transcribe(sung(tune,cents,wobble)).map(n=>n.midi), tune)
+  })
+
+test('hum halfway between semitones keeps five notes and their steps', () => {
+  const pass = transcribe(sung(tune,50,20)).map(n=>n.midi)
+  assert.deepEqual(pass.map(midi=>midi-pass[0]), tune.map(midi=>midi-tune[0]))
+  assert.ok(Math.abs(pass[0]-tune[0]) <= 1)
+})
+
+test('one-semitone steps sung off-key stay separate', () => {
+  const steps = [60,61,60,59,60]
+  for (const cents of [0,25,40]) for (const wobble of [0,20,40])
+    assert.deepEqual(transcribe(sung(steps,cents,wobble)).map(n=>n.midi), steps)
+})
