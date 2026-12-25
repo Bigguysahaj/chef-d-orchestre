@@ -93,3 +93,20 @@ test('standalone file keeps both editors, drum imports and exports offline', asy
   await expect(find('count')).toContainText('17')
   expect(errors).toEqual([])
 })
+
+test('Escape stops playback after clicking text', async ({page}) => {
+  await page.goto('/')
+  await page.getByRole('button', {name:'Play', exact:true}).click()
+  await expect(page.locator('.sounding')).toHaveCount(1)
+  await page.locator('.lead').click()
+  await expect(page.locator('.sounding')).toHaveCount(1)
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.sounding')).toHaveCount(0)
+})
+
+test('arrows work on a fresh page', async ({page}) => {
+  await page.goto('/')
+  await expect(page.locator('.selected')).toContainText('Note 2 ')
+  await page.keyboard.press('ArrowRight')
+  await expect(page.locator('.selected')).toContainText('Note 3 ')
+})
