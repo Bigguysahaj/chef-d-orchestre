@@ -6,7 +6,7 @@ const context = new AudioContext();
 let original, peaks, state, selected, demoWav;
 let undo = [];
 let source, startTime, position = 0, mode = "a";
-let drag, pressedHit = false;
+let drag;
 const timeline = $("timeline");
 const percent = time => (time / state.duration * 100) + "%";
 const ms = time => Number((time * 1000).toFixed(3));
@@ -125,6 +125,7 @@ function inspector() {
   }
 }
 
+let pressedHit = false;
 function refresh() {
   state.events.sort((a,b) => a.time - b.time);
   $("bpm").value = state.bpm;
