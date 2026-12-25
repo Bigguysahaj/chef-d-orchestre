@@ -32,3 +32,8 @@ runs/
 *.midi
 
 .DS_Store
+
+# Local Worker development
+.wrangler/
+.dev.vars
+.dev.vars.*
