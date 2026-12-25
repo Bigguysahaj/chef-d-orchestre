@@ -155,15 +155,14 @@ def fix_isolated_octaves(notes: list[Note]) -> list[Note]:
     midis = [note.midi for note in notes]
     fixed = midis[:]
     for index in range(1, len(midis) - 1):
-        if abs(midis[index - 1] - midis[index + 1]) > 7:
-            continue
-        target = (midis[index - 1] + midis[index + 1]) / 2.0
-        midi = fixed[index]
-        while abs((midi - 12) - target) + 0.1 < abs(midi - target):
-            midi -= 12
-        while abs((midi + 12) - target) + 0.1 < abs(midi - target):
-            midi += 12
-        fixed[index] = int(midi)
+        before = midis[index] - midis[index - 1]
+        after = midis[index] - midis[index + 1]
+        shift = 12 * round(before / 12)
+        # Two semitones of slack for a neighbour a step away. One side must still
+        # span a full octave, so a leap of a seventh and back is kept.
+        near_both = abs(before - shift) <= 2 and abs(after - shift) <= 2
+        if near_both and max(abs(before), abs(after)) >= 12:
+            fixed[index] = midis[index] - shift
     return [
         Note(note.start, note.duration, midi, note.velocity)
         for note, midi in zip(notes, fixed)

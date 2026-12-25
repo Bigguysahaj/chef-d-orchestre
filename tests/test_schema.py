@@ -2,8 +2,9 @@
 
 import numpy as np
 
-from flavour.extract import build_flavour, extract_audio
+from flavour.extract import build_flavour, extract_audio, fix_isolated_octaves
 from flavour.fixture import MELODY, musical_notes, render_audio
+from flavour.notes import Note
 from flavour.theory import phrase_lengths_beats
 
 REQUIRED = [
@@ -23,6 +24,21 @@ REQUIRED = [
     "sections",
     "stems_used",
 ]
+
+
+def _after_octave_fix(midis):
+    notes = [Note(index * 0.5, 0.5, midi) for index, midi in enumerate(midis)]
+    return [note.midi for note in fix_isolated_octaves(notes)]
+
+
+def test_leaps_of_a_fifth_and_sixth_are_kept():
+    assert _after_octave_fix([62, 69, 62, 69, 62]) == [62, 69, 62, 69, 62]
+    assert _after_octave_fix([62, 70, 62]) == [62, 70, 62]
+
+
+def test_octave_spikes_are_still_corrected():
+    assert _after_octave_fix([62, 74, 62]) == [62, 62, 62]
+    assert _after_octave_fix([62, 74, 64]) == [62, 62, 64]
 
 
 def test_schema_on_the_known_phrase():
