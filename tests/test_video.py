@@ -177,10 +177,10 @@ def test_panels_light_only_for_audible_parts(kind, melody, bass):
     assert ((0x2E, 0xE6, 0xA6) in colours) is bass
 
 
-def test_leading_silence_keeps_original_and_midi_aligned(tmp_path, monkeypatch):
+def _check_sections_align_after_silence(seconds, tmp_path, monkeypatch):
     source = tmp_path / "late.wav"
     phrase = render_audio()
-    sf.write(source, np.concatenate([np.zeros(int(0.225 * SR)), phrase]), SR)
+    sf.write(source, np.concatenate([np.zeros(int(seconds * SR)), phrase]), SR)
     onsets = {}
 
     def inspect(path, audio, frames, width, height, sections, *args):
@@ -193,3 +193,11 @@ def test_leading_silence_keeps_original_and_midi_aligned(tmp_path, monkeypatch):
     result = CliRunner().invoke(app, ["run", str(source), "--out", str(tmp_path / "late")])
     assert result.exit_code == 0, result.output
     assert abs(onsets["original"] - onsets["midi"]) <= 0.03
+
+
+def test_leading_silence_keeps_original_and_midi_aligned(tmp_path, monkeypatch):
+    _check_sections_align_after_silence(0.225, tmp_path, monkeypatch)
+
+
+def test_short_leading_silence_keeps_original_and_midi_aligned(tmp_path, monkeypatch):
+    _check_sections_align_after_silence(0.075, tmp_path, monkeypatch)

@@ -85,10 +85,30 @@ def test_transcription_recovers_the_synthetic_melody():
     assert np.isfinite(flavour["key_confidence"])
 
 
-def test_leading_silence_keeps_rhythm_even():
-    audio = np.concatenate([np.zeros(int(0.225 * 48000)), render_audio()])
-    notes, flavour = extract_audio(audio, 48000, ["mix"])
+def _extract_after_silence(seconds):
+    audio = np.concatenate([np.zeros(int(seconds * 48000)), render_audio()])
+    return extract_audio(audio, 48000, ["mix"])
+
+
+def _assert_even_gaps(notes, flavour):
     beat = 60.0 / flavour["tempo_bpm"]
     gaps = np.diff([note.start for note in notes]) / beat
     np.testing.assert_allclose(gaps, np.ones(len(MELODY) - 1), atol=1e-6)
+
+
+def test_leading_silence_keeps_rhythm_even():
+    notes, flavour = _extract_after_silence(0.225)
+    _assert_even_gaps(notes, flavour)
     assert abs(flavour["swing_ratio"] - 0.5) <= 0.02
+
+
+def test_short_leading_silence_keeps_tempo():
+    notes, flavour = _extract_after_silence(0.075)
+    assert flavour["tempo_bpm"] == 100
+    _assert_even_gaps(notes, flavour)
+
+
+def test_no_leading_silence_starts_at_zero():
+    notes, _flavour = extract_audio(render_audio(), 48000, ["mix"])
+    assert notes[0].start == 0
+    assert [note.midi for note in notes] == [midi for midi, _beats in MELODY]
