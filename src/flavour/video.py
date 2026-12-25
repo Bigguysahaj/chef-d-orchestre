@@ -57,7 +57,8 @@ def render_video(
     phrase_beats = float(transform["phrase_beats"])
     phrase_sec = phrase_beats * 60.0 / target_bpm
     content_beats = float(transform.get("content_beats") or phrase_beats)
-    source_phrase = content_beats * 60.0 / max(source_bpm, 1.0)
+    lead = melody[0].start if melody else 0.0  # source time before beat 0
+    source_phrase = lead + content_beats * 60.0 / max(source_bpm, 1.0)
 
     source = _load(source_wav)
     beat = _load(beat_flac)
@@ -91,6 +92,7 @@ def render_video(
         source_bpm,
         target_bpm,
         phrase_beats,
+        lead,
     )
 
 
@@ -151,6 +153,7 @@ def _encode(
     source_bpm,
     target_bpm,
     phrase_beats,
+    lead,
 ) -> None:
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
     wav_path = out_mp4.with_suffix(".wav")
@@ -208,7 +211,10 @@ def _encode(
             section = _section_at(sections, t)
             local = t - section["start"]
             kind = section["kind"]
-            bpm = source_bpm if kind in {"original", "midi", "a"} else target_bpm
+            bpm = target_bpm
+            if kind in {"original", "midi", "a"}:
+                bpm = source_bpm
+                local -= lead
             beat = (local / (60.0 / bpm)) % phrase_beats if phrase_beats else 0.0
             image = _draw_frame(
                 width,

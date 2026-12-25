@@ -34,6 +34,9 @@ def stage_transform(
         raise ValueError("pivot must be 'first' or 'tonic'.")
     flavour = load_json(paths.flavour_json)
     melody = read_notes(paths.melody_mid, drums=False)
+    if melody:  # beat 0 is the first note, not the start of the file
+        lead = melody[0].start
+        melody = [note.shifted(-lead) for note in melody]
     result = get(transform)(melody, flavour, pivot=pivot, genre=genre)
     paths.ensure_stage(paths.transform)
     write_arrangement(

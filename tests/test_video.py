@@ -11,7 +11,7 @@ from typer.testing import CliRunner
 
 from flavour import video
 from flavour.cli import app
-from flavour.fixture import write_dorian_phrase
+from flavour.fixture import render_audio, write_dorian_phrase
 from flavour.notes import Note
 from flavour.synth import SR
 
@@ -175,3 +175,21 @@ def test_panels_light_only_for_audible_parts(kind, melody, bass):
     colours = {c for _, c in image.crop((0, 230, 1080, 1080)).getcolors(1 << 20)}
     assert ((0xFF, 0xB7, 0x03) in colours) is melody
     assert ((0x2E, 0xE6, 0xA6) in colours) is bass
+
+
+def test_leading_silence_keeps_original_and_midi_aligned(tmp_path, monkeypatch):
+    source = tmp_path / "late.wav"
+    phrase = render_audio()
+    sf.write(source, np.concatenate([np.zeros(int(0.225 * SR)), phrase]), SR)
+    onsets = {}
+
+    def inspect(path, audio, frames, width, height, sections, *args):
+        for s in sections:
+            part = np.abs(audio[round(s["start"] * SR):round(s["end"] * SR), 0])
+            onsets[s["kind"]] = np.argmax(part > 0.1 * part.max()) / SR
+
+    monkeypatch.setattr(video, "_encode", inspect)
+    monkeypatch.setattr(video, "write_piano_roll", lambda *args: None)
+    result = CliRunner().invoke(app, ["run", str(source), "--out", str(tmp_path / "late")])
+    assert result.exit_code == 0, result.output
+    assert abs(onsets["original"] - onsets["midi"]) <= 0.03

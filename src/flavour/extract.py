@@ -59,6 +59,9 @@ def extract_audio(
     raw = fix_isolated_octaves(raw)
     if len(raw) < 1:
         raise RuntimeError("Transcription found no melody notes.")
+    # Beats count from the first note; the returned notes keep their time in the file.
+    lead = min(note.start for note in raw)
+    raw = [note.shifted(-lead) for note in raw]
     tempo = estimate_tempo_from_notes(raw) if len(raw) >= 2 else 120.0
     swing = swing_ratio((note.start for note in raw), tempo) if len(raw) >= 2 else 0.5
     notes = quantize_notes(raw, tempo)
@@ -74,7 +77,7 @@ def extract_audio(
         stems_used or ["mix"],
         method,
     )
-    return notes, flavour
+    return [note.shifted(lead) for note in notes], flavour
 
 
 def transcribe(audio: np.ndarray, sr: int) -> tuple[list[Note], str]:
