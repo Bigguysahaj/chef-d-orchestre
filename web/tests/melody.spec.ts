@@ -168,3 +168,21 @@ test('Amber Steps, isolate a phrase, split the repeated A, export and reopen', a
   expect((await save(page,'Save WAV')).equals(wav)).toBeTruthy()
   expect(errors).toEqual([])
 })
+
+test('the hum screens fit narrow phones with full-size buttons', async ({page}, info) => {
+  test.skip(info.project.name !== 'phone', 'Phone layout only')
+  await page.setViewportSize({width:320,height:640})
+  await page.goto('/')
+  const problems = () => page.evaluate(() => {
+    const small = [...document.querySelectorAll<HTMLElement>('button:not(.roll button)')]
+      .filter(b => b.checkVisibility() && b.getBoundingClientRect().height < 44).map(b => b.textContent)
+    return document.documentElement.scrollWidth > 320 ? ['overflow', ...small] : small
+  })
+  expect(await problems()).toEqual([])
+  await button(page,'Hum or import').click()
+  await expect(page.locator('.transport')).toBeHidden()
+  expect(await problems()).toEqual([])
+  await button(page,'Try 12s track').click()
+  await expect(page.locator('.roll button')).toHaveCount(15)
+  expect(await problems()).toEqual([])
+})

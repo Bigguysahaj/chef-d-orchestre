@@ -73,6 +73,8 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
+The studio at [desktop](images/studio-desktop.png) and [phone](images/studio-phone.png) size. On a phone, Play and Hear original stay in a bar at the bottom. With a note focused, up and down change its pitch.
+
 An existing Chromium binary can be selected with `CHROMIUM`. Playwright starts Vite preview on loopback port 4179, checks desktop and touch layouts, compares actual WAV bytes and exercises the offline HTML with network access disabled. The tests save screenshots under `test-results/`. The Node suite covers pitch mapping, immutability, synthesis, WAV structure and the original drum bench. The nested `groove/package.json` keeps its CommonJS tests working under the root ES module package.
 
 Run `python -m pytest` separately in the engine environment. See the [legacy studio](../studio/README.md) and [drum editor](../groove/README.md) for their independent browser checks.

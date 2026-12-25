@@ -76,21 +76,7 @@ def render_video(
         ("a", _take(source, source_phrase + 0.05)),
         ("b", _take(beat, phrase_sec)),
     ]
-    sections = []
-    clock = 0.0
-    buffers = []
-    for kind, audio in pieces:
-        audio = _edge_fade(_peak_norm(audio))
-        buffers.append(audio)
-        sections.append({"kind": kind, "start": clock, "end": clock + len(audio) / SR})
-        clock += len(audio) / SR
-    soundtrack = np.vstack(buffers)
-    nframes = max(1, int(round(clock * FPS)))
-    target_n = int(round(nframes / FPS * SR))
-    if len(soundtrack) < target_n:
-        soundtrack = np.vstack([soundtrack, np.zeros((target_n - len(soundtrack), 2))])
-    else:
-        soundtrack = soundtrack[:target_n]
+    soundtrack, sections, nframes = _timeline(pieces)
 
     write_piano_roll(piano_png, transform["mappings"], flavour["key"], flavour["mode"])
     _encode(
@@ -106,6 +92,19 @@ def render_video(
         target_bpm,
         phrase_beats,
     )
+
+
+def _timeline(pieces: list[tuple[str, np.ndarray]]) -> tuple[np.ndarray, list[dict], int]:
+    """Keep the complete audio and round only the number of picture frames."""
+    sections = []
+    buffers = []
+    cursor = 0
+    for kind, audio in pieces:
+        end = cursor + len(audio)
+        sections.append({"kind": kind, "start": cursor / SR, "end": end / SR})
+        buffers.append(_edge_fade(_peak_norm(audio)))
+        cursor = end
+    return np.vstack(buffers), sections, max(1, round(cursor * FPS / SR))
 
 
 def write_piano_roll(path: Path, mappings: list[dict], key: str, mode: str) -> None:
@@ -185,7 +184,6 @@ def _encode(
         "aac",
         "-b:a",
         "192k",
-        "-shortest",
         "-movflags",
         "+faststart",
         str(out_mp4),
@@ -275,7 +273,7 @@ def _draw_frame(width, height, caption, footer, beat, phrase_beats, mappings, ki
         width - 96,
         panel_h,
         label_font,
-        kind in {"bass", "full", "drums", "b"},
+        kind in {"bass", "full", "b"},
     )
     return image
 
