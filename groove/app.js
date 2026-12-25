@@ -7,6 +7,7 @@ let original, peaks, state, selected, demoWav;
 let undo = [];
 let source, startTime, position = 0, mode = "a";
 let drag;
+let pointerFocus = false;
 const timeline = $("timeline");
 const percent = time => (time / state.duration * 100) + "%";
 const ms = time => Number((time * 1000).toFixed(3));
@@ -315,7 +316,9 @@ for (const [key, delta] of [["prev",-1],["next",1]]) {
     document.querySelector('.hit[aria-pressed="true"]').scrollIntoView({block:"nearest",inline:"nearest"});
   };
 }
+window.onpointerdown = () => { pointerFocus = true; };
 window.onkeydown = e => {
+  if (e.key === "Tab") pointerFocus = false;
   if (e.ctrlKey || e.metaKey || e.altKey || e.repeat ||
       e.target.matches("input,select") || document.querySelector("dialog[open]")) return;
   const voice = {k:"kick", s:"snare", h:"hat"}[e.key.toLowerCase()];
@@ -326,8 +329,10 @@ window.onkeydown = e => {
       selected = pending.find(hit => hit.time >= selected.time) || pending[0] || selected;
     }, "K for kick, S for snare, H for hi-hat. Each key advances to the next pending hit.");
   }
-  if (e.code === "Space" && !e.target.matches("input,select,button")) {
+  if (e.code === "Space" && (pointerFocus || !e.target.matches("button"))) {
     e.preventDefault();
+    // Buttons activate on keyup, so move focus off a clicked one first.
+    if (e.target.matches("button")) e.target.blur();
     $("play").click();
   }
 };
