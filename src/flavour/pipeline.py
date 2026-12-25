@@ -11,9 +11,11 @@ from flavour.ingest import stage_ingest
 from flavour.midiio import read_notes, write_arrangement
 from flavour.paths import RunPaths, load_config, require, save_config
 from flavour.render import stage_render
+from flavour.theory import check_pivot
+from flavour.transforms.invert_bass import check_genre
 from flavour.transforms.registry import get
 from flavour.util import dump_json, load_json
-from flavour.video import render_video
+from flavour.video import check_aspect, render_video
 
 
 def stage_transform(
@@ -30,8 +32,7 @@ def stage_transform(
     transform = transform or cfg.get("transform") or "invert-bass"
     genre = genre or cfg.get("genre") or "dnb"
     pivot = pivot or cfg.get("pivot") or "first"
-    if pivot not in {"first", "tonic"}:
-        raise ValueError("pivot must be 'first' or 'tonic'.")
+    check_pivot(pivot)
     flavour = load_json(paths.flavour_json)
     melody = read_notes(paths.melody_mid, drums=False)
     if melody:  # beat 0 is the first note, not the start of the file
@@ -80,6 +81,16 @@ def stage_export(out: Path, *, aspect: str | None = None) -> Path:
     return paths.preview_mp4
 
 
+def _check_options(*, transform: str, genre: str, pivot: str, aspect: str) -> None:
+    try:
+        get(transform)
+    except KeyError as exc:  # str(KeyError) would wrap the message in quotes
+        raise ValueError(exc.args[0]) from exc
+    check_genre(genre)
+    check_pivot(pivot)
+    check_aspect(aspect)
+
+
 def stage_run(
     source: str,
     out: Path,
@@ -92,6 +103,7 @@ def stage_run(
     stems: bool = False,
     aspect: str = "square",
 ) -> RunPaths:
+    _check_options(transform=transform, genre=genre, pivot=pivot, aspect=aspect)
     paths = RunPaths(out)
     paths.root.mkdir(parents=True, exist_ok=True)
     save_config(

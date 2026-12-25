@@ -5,11 +5,13 @@ import subprocess
 from pathlib import Path
 
 import pretty_midi
+import pytest
 import soundfile as sf
 from typer.testing import CliRunner
 
 from flavour.cli import app
 from flavour.fixture import MELODY, write_dorian_phrase
+from flavour.pipeline import stage_run
 
 RUNNER = CliRunner()
 
@@ -101,3 +103,23 @@ def test_run_writes_every_artifact(tmp_path: Path):
 
     again = RUNNER.invoke(app, ["extract", str(out)])
     assert again.exit_code == 0, again.output
+
+
+def test_bad_aspect_is_rejected_at_once(tmp_path: Path):
+    source = tmp_path / "dorian.wav"
+    write_dorian_phrase(source)
+    out = tmp_path / "run"
+    with pytest.raises(ValueError, match="aspect must be 'square' or 'portrait'"):
+        stage_run(str(source), out, aspect="4:5")
+    assert not (out / "run.json").exists()
+    assert not (out / "01_ingest").exists()
+
+
+def test_bad_transform_is_rejected_at_once(tmp_path: Path):
+    source = tmp_path / "dorian.wav"
+    write_dorian_phrase(source)
+    out = tmp_path / "run"
+    with pytest.raises(ValueError, match="Unknown transform 'nope'"):
+        stage_run(str(source), out, transform="nope")
+    assert not (out / "run.json").exists()
+    assert not (out / "01_ingest").exists()
