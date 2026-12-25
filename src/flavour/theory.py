@@ -178,12 +178,16 @@ def midi_from_index(index: int, tonic_pc: int, mode: str) -> int:
     return int(tonic_pc) + octaves * 12 + intervals[degree]
 
 
+def check_pivot(policy: str) -> None:
+    if policy not in {"first", "tonic"}:
+        raise ValueError("pivot must be 'first' or 'tonic'.")
+
+
 def resolve_pivot(
     notes: list[Note], tonic_pc: int, mode: str, policy: str
 ) -> tuple[int, int]:
     """Return an in-key pivot MIDI and its scale degree."""
-    if policy not in {"first", "tonic"}:
-        raise ValueError("pivot must be 'first' or 'tonic'.")
+    check_pivot(policy)
     if not notes:
         raise ValueError("Cannot invert an empty melody.")
     if policy == "tonic":

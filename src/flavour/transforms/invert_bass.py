@@ -32,6 +32,11 @@ def _loop(notes: list[Note], phrase_sec: float, loops: int) -> list[Note]:
     return looped
 
 
+def check_genre(genre: str) -> None:
+    if genre != "dnb":
+        raise ValueError(f"Genre {genre!r} has no drum pattern yet. Implemented: dnb.")
+
+
 @register("invert-bass")
 def invert_bass(
     melody: list[Note],
@@ -40,8 +45,7 @@ def invert_bass(
     pivot: str = "first",
     genre: str = "dnb",
 ) -> dict:
-    if genre != "dnb":
-        raise ValueError(f"Genre {genre!r} has no drum pattern yet. Implemented: dnb.")
+    check_genre(genre)
     if not melody:
         raise ValueError("The extract stage produced no melody notes.")
 

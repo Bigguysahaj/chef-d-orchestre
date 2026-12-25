@@ -35,6 +35,11 @@ CAPTIONS = (
 )
 
 
+def check_aspect(aspect: str) -> None:
+    if aspect not in ASPECTS:
+        raise ValueError("aspect must be 'square' or 'portrait'.")
+
+
 def render_video(
     *,
     source_wav: Path,
@@ -49,8 +54,7 @@ def render_video(
 ) -> None:
     if shutil.which("ffmpeg") is None:
         raise RuntimeError("ffmpeg is required to mux preview.mp4.")
-    if aspect not in ASPECTS:
-        raise ValueError("aspect must be 'square' or 'portrait'.")
+    check_aspect(aspect)
     width, height = ASPECTS[aspect]
     source_bpm = float(transform["source_tempo_bpm"])
     target_bpm = float(transform["target_tempo_bpm"])
