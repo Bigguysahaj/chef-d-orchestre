@@ -145,6 +145,10 @@ def _yt_dlp_command(url: str, template: Path) -> list[str]:
 
 def _download(url: str, folder: Path) -> Path:
     folder.mkdir(parents=True, exist_ok=True)
+    # yt-dlp skips a name that already exists, so an earlier song would be kept.
+    for old in folder.glob("download.*"):
+        if old.is_file():
+            old.unlink()
     run_cmd(_yt_dlp_command(url, folder / "download.%(ext)s"))
     wavs = sorted(folder.glob("download.wav"))
     if wavs:
