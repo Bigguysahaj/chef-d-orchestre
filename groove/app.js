@@ -147,10 +147,13 @@ function refresh() {
       el.onclick = () => { selected = event; inspector(); };
       el.onpointerdown = e => {
         if (e.button !== 0) return;
+        // Save a typed value to its own hit first. This may rebuild the hits.
+        if (event !== selected) document.activeElement.blur();
         selected = event;
         inspector();
-        el.setPointerCapture(e.pointerId);
-        drag = {el, x:e.clientX, y:e.clientY, event};
+        const hit = document.querySelector('.hit[aria-pressed="true"]');
+        hit.setPointerCapture(e.pointerId);
+        drag = {el:hit, x:e.clientX, y:e.clientY, event};
       };
       lane.append(el);
     }
