@@ -83,3 +83,12 @@ def test_transcription_recovers_the_synthetic_melody():
     assert [note.midi for note in notes] == [midi for midi, _beats in MELODY]
     assert len(flavour["pitch_class_histogram"]) == 12
     assert np.isfinite(flavour["key_confidence"])
+
+
+def test_leading_silence_keeps_rhythm_even():
+    audio = np.concatenate([np.zeros(int(0.225 * 48000)), render_audio()])
+    notes, flavour = extract_audio(audio, 48000, ["mix"])
+    beat = 60.0 / flavour["tempo_bpm"]
+    gaps = np.diff([note.start for note in notes]) / beat
+    np.testing.assert_allclose(gaps, np.ones(len(MELODY) - 1), atol=1e-6)
+    assert abs(flavour["swing_ratio"] - 0.5) <= 0.02

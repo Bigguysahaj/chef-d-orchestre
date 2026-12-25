@@ -36,7 +36,7 @@ Artifacts: `01_ingest/source.wav`, `01_ingest/source.json`, and `lead.wav` when 
 | `tempo_bpm` | Tempo whose sixteenth grid best fits the note onsets, searched from 70 to 160. A run of quarter notes has to land on quarters, not on some other grid that happens to contain them. |
 | `key`, `mode`, `key_confidence` | Tonic plus one of major, dorian, phrygian, lydian, mixolydian, minor, locrian. Correlation against a mode profile, plus a cadence prior: the pitch class the phrase starts on and ends on. That prior is what separates relative modes that share a pitch-class set. Confidence is a squash of the gap between the best and second-best score. |
 | `time_signature` | `3/4` when the phrase length in beats is a multiple of 3 and not of 4, otherwise `4/4`. A monophonic line rarely carries a reliable accent pattern, so this is a hint. |
-| `swing_ratio` | Where off-beat eighths sit inside the beat. Straight is 0.5. Measured on the raw onsets, before quantization. |
+| `swing_ratio` | Where off-beat eighths sit inside the beat. Straight is 0.5. Measured on the raw onsets, before quantization, with beats counted from the first note. |
 | `note_range` | Lowest and highest melody notes, as MIDI and as names. |
 | `pitch_class_histogram` | 12 duration-weighted bins, summing to 1. |
 | `top_intervals` | Most common absolute melodic intervals, with names (`M2`, `m3`, …). |
@@ -52,7 +52,7 @@ Transcription:
 1. Spotify `basic-pitch` when the package imports. Overlaps are reduced to a top line (the higher note wins).
 2. Otherwise `librosa.pyin` from C3 to C6. Onsets cut the pitch track into notes; a run-length pass is the fallback when onsets under-split.
 3. Isolated octave spikes are pulled back toward their neighbours.
-4. Notes quantize to 1/16. Anything shorter than a 32nd is dropped as a ghost note.
+4. Notes quantize to 1/16, on a grid that starts at the first note. `melody.mid` keeps any silence before it, so the preview stays lined up with the source; the transform starts from the first note. Anything shorter than a 32nd is dropped as a ghost note.
 
 Artifacts: `02_extract/melody.mid`, `02_extract/flavour.json`.
 
