@@ -66,6 +66,25 @@ def run(page, folder):
     assert "Play" in page.inner_text("#play")
     click("#wave")
     assert page.evaluate("Math.abs(position - 2)") < .02
+
+    # Space plays after a mouse click, but still presses a button reached with Tab.
+    page.locator(".hit").first.click()
+    page.keyboard.press("Space")
+    assert page.evaluate("!!source"), "Space after clicking a hit should play"
+    click("#play")
+    click("#remove")
+    page.keyboard.press("Space")
+    assert page.locator(".hit").count() == 26, "Space after Delete should not delete again"
+    click("#play")
+    click("#undo")
+    click("#vel")
+    while page.evaluate("document.activeElement.id") != "remove":
+        page.keyboard.press("Tab")
+    page.keyboard.press("Space")
+    assert page.locator(".hit").count() == 26, "Space on a tabbed Delete should press it"
+    click("#undo")
+    assert not page.evaluate("!!source")
+
     number("#bpm", 97.5)
     number("#first", 58)
     data = save()
