@@ -3,7 +3,7 @@ import { drums, pair, type Layer, type Phrase } from './model.ts'
 export const rate = 48000
 const tau = Math.PI * 2
 
-function tone(pcm: Float32Array, note: number, start: number, duration: number, bass: boolean) {
+export function tone(pcm: Float32Array, note: number, start: number, duration: number, bass: boolean) {
   const freq = 440 * 2 ** ((note - 69) / 12)
   const offset = Math.round(start * rate)
   for (let i = 0; i < duration * rate && i + offset < pcm.length; i++) {
@@ -56,7 +56,7 @@ export function preview(step: number) {
   return pcm
 }
 
-export function wav(pcm: Float32Array) {
+export function wav(pcm: Float32Array, scale = 32767) {
   const buffer = new ArrayBuffer(44 + pcm.length * 2)
   const data = new DataView(buffer)
   const text = (offset: number, s: string) => new Uint8Array(buffer).set(new TextEncoder().encode(s), offset)
@@ -65,6 +65,6 @@ export function wav(pcm: Float32Array) {
   text(0, 'RIFF'); u32(4, buffer.byteLength - 8); text(8, 'WAVEfmt ')
   u32(16, 16); u16(20, 1); u16(22, 1); u32(24, rate); u32(28, rate * 2)
   u16(32, 2); u16(34, 16); text(36, 'data'); u32(40, pcm.length * 2)
-  pcm.forEach((x, i) => data.setInt16(44 + i * 2, Math.round(32767 * x), true))
+  pcm.forEach((x, i) => data.setInt16(44 + i * 2, Math.min(32767, Math.round(scale * x)), true))
   return buffer
 }

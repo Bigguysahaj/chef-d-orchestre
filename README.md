@@ -15,7 +15,7 @@ npm run preview
 
 Open the local URL or open `dist/index.html` directly. Press **Play**, choose **+ Raise** on the selected note, then **Replay edit** and **Hear original**. Switch to Bass or Full beat and save a WAV. Open **Drum editor** to correct a separate loop and export JSON or MIDI. Edits stay in the tab until you reload.
 
-Use `npm run dev` during development. Run `npm test` for the note, audio and drum suites. See the [high-level design and browser checks](docs/HLD.md) and the [milestone roadmap](docs/MILESTONES.md). Voice-note import and track reconstruction are future work.
+Use `npm run dev` during development. Run `npm test` for the note, audio and drum suites. See the [high-level design and browser checks](docs/HLD.md) and the [milestone roadmap](docs/MILESTONES.md). Choose **Hum or import** to [convert a short melody to editable notes](docs/MELODY.md) in the browser. Record on HTTPS or localhost, or try the synthetic hum offline. Use **Try 12s track** to [rebuild a short lead](docs/MELODY.md#rebuild-a-short-track). Compare the source with your edits and save WAV, MIDI or JSON. Use only audio you have permission to process.
 
 ## Try the original guided listening room
 

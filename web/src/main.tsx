@@ -1,3 +1,4 @@
+import { MelodyLab } from './MelodyLab'
 import notices from '../NOTICE.txt?raw'
 import license from '../../studio/OFL.txt?raw'
 import { StrictMode, useEffect, useRef, useState } from 'react'
@@ -9,6 +10,7 @@ import { Score } from './Score'
 import { Drums } from './Drums'
 import { QuickGuide } from './QuickGuide'
 import './style.css'
+import './lab.css'
 
 type Take = 'edit' | 'original' | 'pair'
 
@@ -23,6 +25,7 @@ function Studio() {
   const [played, setPlayed] = useState(false)
   const [replayed, setReplayed] = useState(false)
   const [message, setMessage] = useState('')
+  const [lab, setLab] = useState(false)
   const [drums, setDrums] = useState(false)
   const [loaded, setLoaded] = useState(false)
   const info = useRef<HTMLDialogElement>(null)
@@ -99,7 +102,7 @@ function Studio() {
   }
 
   function shortcuts(e: React.KeyboardEvent) {
-    if (drums || e.altKey || e.ctrlKey || e.metaKey || info.current?.open) return
+    if (drums || lab || e.altKey || e.ctrlKey || e.metaKey || info.current?.open) return
     if (e.target instanceof HTMLInputElement && e.key !== 'Escape') return
     if (e.key === 'Escape') stop()
     const column = (e.target as HTMLElement).closest<HTMLElement>('.column')
@@ -135,11 +138,12 @@ function Studio() {
   return <div onKeyDown={shortcuts} className="shell mx-auto">
     <header className="flex items-center justify-between gap-2">
       <div className="brand flex items-center gap-2.5"><i aria-hidden="true" />Chef d’Orchestre</div>
-      <button className="ghost" onClick={switchWorkspace}>{drums ? 'Melody studio' : 'Drum editor'}</button>
+      <button className="ghost" onClick={lab ? () => setLab(false) : switchWorkspace}>{drums || lab ? 'Melody studio' : 'Drum editor'}</button>
     </header>
     <main>
       {loaded && <Drums visible={drums} />}
-      <section className="studio" hidden={drums}>
+      <MelodyLab visible={lab} />
+      <section className="studio" hidden={drums || lab}>
         <div className="intro flex flex-wrap items-center justify-between">
           <div className="title flex items-center">
             <svg className="art" viewBox="0 0 96 68" aria-hidden="true">
@@ -151,7 +155,10 @@ function Studio() {
             </svg>
             <div>
               <h1>From melody to bass</h1>
-              <p className="lead">{guidance}</p>
+              <div className="flex flex-wrap items-center gap-x-4">
+                <p className="lead">{guidance}</p>
+                <button className="lab-open" onClick={() => {stop(); setLab(true); window.scrollTo(0,0)}}>Hum or import</button>
+              </div>
             </div>
           </div>
           <div className="transport flex flex-wrap items-center gap-2">

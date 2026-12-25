@@ -82,9 +82,9 @@ test('phone playback bar stays reachable and covers nothing', async ({ page }, i
   expect(await gapAboveBar('.bottom')).toBeGreaterThanOrEqual(0)
 
   await button(page, 'Save WAV').click()
-  await expect(page.locator('p[role="status"]')).toContainText('Prepared')
+  await expect(page.locator('.studio p[role="status"]')).toContainText('Prepared')
   await toBottom()
-  expect(await gapAboveBar('p[role="status"]')).toBeGreaterThanOrEqual(0)
+  expect(await gapAboveBar('.studio p[role="status"]')).toBeGreaterThanOrEqual(0)
 
   await button(page, 'Drum editor').click()
   await expect(bar).toBeHidden()

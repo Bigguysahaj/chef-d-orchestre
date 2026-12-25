@@ -37,7 +37,17 @@ flowchart LR
 4. [The drum adapter](../web/src/Drums.tsx) mounts the existing [groove editor](../groove/README.md) on first use. Its frame embeds trusted repository files only. It isolates DOM and CSS, and shares the page origin. Switching stops playback while keeping both workspaces in memory. The editor does not replace the melody’s backing drums.
 5. A local drum WAV is decoded in the tab. Attacks start as candidates. People correct timing and assign voices. JSON contains editable events without audio. To restore, reopen the same WAV, then the JSON. MIDI retains raw timing to the nearest tick and requires assigned voices. Only the synthetic drum demo has a source WAV download.
 
-No audio, filenames or edits are sent to a server. Reloading clears in-memory work. Keep downloads locally. The interface has no microphone, cloud storage, telemetry, embedded engine or automatic recording import.
+No audio, filenames or edits are sent to a server. Reloading clears in-memory work. Keep downloads locally. Microphone capture is opt-in. There is no cloud storage, telemetry or embedded Python engine.
+
+## Local melody editor
+
+[MelodyLab.tsx](../web/src/MelodyLab.tsx) is the variable-duration grid in the same React studio. It shares the note names, synth, WAV encoder, styling and transport with the fixed four-bar demo. It keeps chromatic notes and rests at source times instead of squeezing them into the demo’s 16 positions.
+
+- [Recorder.tsx](../web/src/Recorder.tsx) requests a microphone on a user gesture. MediaRecorder produces a temporary Blob. Files take the same local decode path. [examples.ts](../web/src/examples.ts) synthesizes test audio. [excerpt.ts](../web/src/excerpt.ts) adds an original 12-second lead with percussion. Only PCM reaches the detector. The import limit is 20 seconds. The 9-second recorder is for short ideas.
+- [recording.ts](../web/src/recording.ts) decodes mono 48 kHz samples. A non-security checksum of the 16-bit samples and their count guards against loading the wrong clip. The app reads its own WAV layout directly to preserve integer samples exactly. Platform decoders can round peaks differently, so reopen the exported source WAV for consistent results.
+- [transcribe.ts](../web/src/transcribe.ts) averages down to 8 kHz, attenuates DC, rejects weak frames, then estimates periodicity from normalized autocorrelation over 50 ms windows every 10 ms. It favors the earliest strong peak around 80–1000 Hz, median-filters, averages nearby pitches over about one vibrato cycle, then subtracts the take's average distance from standard tuning. A note continues until the pitch moves 0.7 semitones away, so an off-key or wobbling voice does not split it. Runs of at least 90 ms become notes, rounded to semitones. It bridges short gaps of up to 60 ms at the same pitch. No model or online service is involved.
+- [Timeline.tsx](../web/src/Timeline.tsx) shows the waveform and current notes. The controller preserves the original samples and first pass. Corrections create new arrays with up to 50 undo steps. Synth playback and WAV use the same notes. Selected-section playback takes the same time slice from the source, first pass or rebuild, keeping exports full length. Format 0 MIDI uses 500 ticks per quarter at a fixed 120 BPM to preserve elapsed milliseconds. This is a time base, not a tempo estimate.
+- The versioned `chef-melody/1` JSON stores a source identifier, units, first pass and corrected notes. Each event has integer `start` and `end` in milliseconds and MIDI pitch `midi`. Restore validates the source, note order, ranges and durations and imports only corrections. It retains the newly computed first pass. [Try the workflow](MELODY.md).
 
 ## Optional fixture maintenance
 
@@ -52,7 +62,7 @@ git diff -- web/src/demo.json
 
 ## Engine boundary
 
-Today [the Python engine](../README.md#pipeline) operates on the laptop and writes analysis, MIDI, rendered stems and previews to disk. There is no browser reader for those outputs. A future local file bridge could provide versioned note events with source timing, pitch and duration, separate from drum JSON. The user would choose the source and event file locally and review the notes before rendering. An API would require its own consent, access and retention design. Neither bridge nor API ships here.
+Today [the Python engine](../README.md#pipeline) operates on the laptop and writes analysis, MIDI, rendered stems and previews to disk. There is no browser reader for those outputs. The browser melody JSON is independent of both the laptop pipeline and the drum JSON. A future bridge would need an explicit mapping. An API would require its own consent, access and retention design. Neither bridge nor API ships here.
 
 ## Verification
 
