@@ -1,0 +1,58 @@
+.lab-open { color: var(--rust); text-decoration: underline; text-underline-offset: 3px; }
+
+.lab-heading { padding: 20px 0 4px; }
+.lab-heading h1 { overflow-wrap: anywhere; }
+.lab-heading + .takes { margin-top: 12px; }
+.choose { max-width: 760px; padding: clamp(20px,3vw,36px); }
+.choose p { max-width: 60ch; margin: 12px 0; }
+.choose .actions { margin: 20px 0 8px; }
+.choose .actions p { margin: 0; }
+.choose .privacy { color: var(--soft); font-size: 14px; border-top: 1px solid var(--line); padding-top: 16px; }
+
+.takes button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 128px; min-height: 48px; }
+.takes .triangle { border-width: 6px 0 6px 9px; }
+.region { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; margin-left: 10px; cursor: pointer; }
+.region input { width: 20px; height: 20px; }
+
+.roll-caption { font-size: 14px; margin-bottom: 10px; color: var(--soft); }
+.timeline { overflow-x: auto; overscroll-behavior-inline: contain; border: 1px solid var(--line); background: var(--paper); }
+.roll { position: relative; height: 210px; overflow: hidden; }
+.roll svg { background: var(--wash); color: var(--ink); }
+.roll > span { position: absolute; top: 50px; bottom: 0; border-left: 1px solid var(--line); padding: 4px; font-size: 12px; color: var(--soft); }
+/* Same marks as the studio chart: outlined, filled when selected, ringed while sounding. */
+.roll button {
+  position: absolute; min-width: 0; min-height: 44px; overflow: hidden; font-size: 13px;
+  color: var(--rust); background: var(--paper); border: 1.5px solid; border-radius: 6px;
+}
+.roll button[aria-pressed=true] { background: var(--rust); border-color: var(--rust); color: var(--paper); }
+.roll .ringing { box-shadow: inset 0 0 0 3px var(--ink); }
+.roll > i { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ink); pointer-events: none; }
+
+.lab .inspector button[aria-label] { border: 1px solid #8b8781; background: var(--paper); width: 44px; font-size: 22px; }
+.lab .inspector h2 { min-width: 72px; text-align: center; }
+.lab .timing { font-size: 14px; }
+.lab .timing input {
+  width: 94px; min-height: 44px; margin-left: 8px; text-align: center; font-size: 16px;
+  border: 1px solid #8b8781; background: var(--paper); border-radius: 6px;
+}
+.lab .tools { padding: 16px 0; }
+.lab .tools button { border: 1px solid var(--line); background: var(--paper); padding: 0 16px; }
+.lab summary { min-height: 44px; align-content: center; cursor: pointer; font-size: 14px; font-weight: 600; border-top: 1px solid var(--line); }
+.lab details p, .empty { margin: 10px 0; }
+.tip { background: var(--wash); border-left: 3px solid var(--rust); padding: 10px 14px; font-size: 14px; margin-bottom: 14px; }
+.exports { margin: 18px 0; }
+.lab > [role=status]:not(:empty) { margin: 10px 0 20px; padding: 12px 14px; background: var(--wash); border-left: 3px solid var(--ink); }
+
+@media (max-width:760px) {
+  .lab-heading { padding-top: 14px; }
+  .choose .actions button { flex: auto; padding: 0 12px; }
+  .takes button { flex: 1; min-width: 0; font-size: 14px; padding: 0 5px; gap: 4px; }
+  .takes .triangle { border-width: 5px 0 5px 7px; }
+  .region { width: 100%; margin-left: 0; }
+  .roll-caption { font-size: 13px; }
+  .lab .timing label { flex: 1; min-width: 100px; }
+  .lab .timing input { display: block; width: 100%; margin: 4px 0 0; }
+  .lab .tools { gap: 6px; }
+  .lab .tools button { flex: auto; font-size: 14px; padding: 0 8px; }
+  .lab .exports button { flex: auto; }
+}

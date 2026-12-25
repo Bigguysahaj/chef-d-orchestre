@@ -1,0 +1,178 @@
+@import "tailwindcss" source(none);
+@source "./";
+
+@font-face {
+  font-family: Quattrocento;
+  src: url('../../studio/quattrocento.woff2') format('woff2');
+  font-display: swap;
+}
+:root {
+  --paper: #ffffff;
+  --ink: #232323;
+  --soft: #5f5d59;
+  --line: #dcdad5;
+  --wash: #f6f5f2;
+  --rust: #b23a1e;
+  --serif: Quattrocento, Georgia, serif;
+  /* Very faint printed-paper grain. Used behind the work area only. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .18 0 0 0 0 .15 .5 0 0 0 -.17'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='.3'/%3E%3C/svg%3E");
+  color-scheme: light;
+  font: 16px/1.45 system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+.shell { width: min(94%, 1100px); }
+header { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.brand { font: 22px var(--serif); letter-spacing: -.02em; white-space: nowrap; }
+.brand i { width: 24px; height: 24px; border: 1.5px solid; border-radius: 50%; display: grid; place-items: center; }
+.brand i::after { content: ""; width: 10px; height: 10px; border: 3px solid var(--rust); border-radius: 50%; }
+h1, h2 { font: 400 clamp(32px,3.6vw,46px)/1.1 var(--serif); letter-spacing: -.03em; }
+
+button, input { cursor: pointer; accent-color: var(--rust); }
+button { white-space: nowrap; min-width: 44px; min-height: 44px; font-weight: 600; font-size: 15px; border-radius: 6px; }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 2px var(--paper);
+  position: relative; z-index: 2;
+}
+.ghost, .actions button { padding: 0 18px; border: 1px solid #8b8781; background: var(--paper); }
+.primary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-width: 140px; padding: 0 22px; min-height: 48px; color: var(--paper); background: var(--rust);
+}
+.triangle { border: 7px solid transparent; border-left: 11px solid currentColor; border-right: none; }
+.stop { width: 12px; height: 12px; border-radius: 1px; background: currentColor; }
+
+.intro { padding: 16px 0 14px; gap: 16px 32px; }
+.title { gap: 22px; }
+.art { width: 96px; flex: none; fill: none; stroke: var(--ink); stroke-width: 1.25; }
+.art .label { stroke: var(--rust); }
+.lead { margin-top: 4px; color: var(--soft); }
+.loop { min-height: 44px; padding: 0 8px; cursor: pointer; font-weight: 500; }
+.loop input { width: 20px; height: 20px; }
+
+.paper {
+  margin-top: 16px; padding: 20px 24px 8px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--grain) var(--paper);
+}
+.controls { margin-bottom: 18px; }
+.layers { border: 1px solid #8b8781; border-radius: 6px; background: var(--paper); }
+.layers button { padding: 0 20px; border-radius: 0; }
+.layers button + button { border-left: 1px solid var(--line); }
+.layers button:first-child { border-radius: 5px 0 0 5px; }
+.layers button:last-child { border-radius: 0 5px 5px 0; }
+.layers [aria-pressed=true] { background: var(--ink); color: var(--paper); }
+.tempo { font-size: 14px; font-weight: 600; }
+.tempo input { width: clamp(90px,15vw,180px); min-height: 44px; }
+.tempo output { width: 65px; text-align: right; font-variant-numeric: tabular-nums; }
+
+.chart {
+  display: flex; height: clamp(240px,34vh,320px); position: relative;
+  border: 1px solid var(--line); background: var(--paper);
+}
+.chart::after { content: ""; position: absolute; inset: 50% 0 auto; border-top: 1px solid #8b8781; pointer-events: none; }
+.chart polyline { fill: none; stroke: var(--rust); stroke-width: 1.75; }
+.chart .bass { stroke: var(--ink); }
+.track, .eyebrow, .halves span {
+  font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--soft);
+}
+.track { position: absolute; left: 8px; line-height: 1; }
+.column { flex: 1; min-width: 0; height: 100%; position: relative; border-radius: 0; }
+.column + .column { border-left: 1px solid #eeece8; }
+.column:nth-of-type(4n+1):not(:first-of-type) { border-color: #a5a19a; }
+
+/* Melody notes are round and in the accent; bass notes are square and charcoal. */
+.column span {
+  position: absolute; left: 50%; transform: translate(-50%, -50%); font-size: 13px;
+  display: grid; place-items: center; width: 36px; height: 28px;
+  background: var(--paper); border: 1.5px solid; border-radius: 14px; color: var(--rust);
+}
+.column span + span { color: var(--ink); border-radius: 3px; }
+/* Selected: framed, with filled notes. */
+.column[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--ink); }
+.column[aria-pressed=true] span { background: var(--rust); border-color: var(--rust); color: var(--paper); }
+.column[aria-pressed=true] span + span { background: var(--ink); border-color: var(--ink); }
+/* Sounding: shaded, with a playhead marker below and a ring round each note. */
+.column.sounding { background: #2323231c; }
+.column.sounding::before {
+  content: ""; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+  border: 8px solid transparent; border-bottom: 10px solid var(--ink); border-top: none;
+}
+.column.sounding span { outline: 2px solid; outline-offset: 2px; }
+.column.sounding[aria-pressed=true] span { outline-color: var(--rust); }
+.column.sounding[aria-pressed=true] span + span { outline-color: var(--ink); }
+.column i {
+  position: absolute; z-index: 1; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  width: 11px; height: 11px; background: var(--rust); border: 2px solid var(--paper); border-radius: 50%;
+  box-sizing: content-box;
+}
+
+.inspector { padding: 18px 0 16px; }
+h2 { font-size: 34px; }
+.selected h2 { margin-top: 2px; }
+.selected h2 span { font-size: 22px; color: var(--soft); }
+.actions .pair { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.caption { border-top: 1px solid var(--line); font-size: 14px; color: var(--soft); }
+.caption button, .halves button { color: var(--rust); text-decoration: underline; text-underline-offset: 3px; }
+.bottom { padding: 16px 0; }
+
+dialog {
+  margin: auto; width: min(92%,520px); max-height: 88dvh; padding: 28px;
+  color: var(--ink); background: var(--paper); border: 1px solid var(--ink); border-radius: 8px;
+}
+dialog h2 { font-size: 28px; }
+dialog p, dialog details { margin: 14px 0; }
+dialog summary { min-height: 44px; align-content: center; cursor: pointer; }
+dialog pre { overflow-wrap: anywhere; }
+dialog .primary { background: var(--ink); }
+dialog::backdrop { background: #23232380; }
+
+@media (hover:hover) {
+  .column:not(.sounding):hover { background-color: #2323230d; }
+  button:not(.column):enabled:hover { filter: brightness(.92); }
+}
+@media (max-width: 760px) {
+  html { scroll-padding-bottom: 90px; }
+  .shell { width: auto; padding: 0 16px; }
+  .studio { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  header { padding: 6px 0; }
+  .brand { font-size: 19px; }
+  .ghost { padding: 0 14px; font-size: 14px; }
+  .intro { padding: 16px 0 12px; }
+  .art { display: none; }
+  h1 { font-size: 30px; }
+  .lead { font-size: 15px; }
+
+  /* Play and Hear original stay within reach of a thumb. */
+  .transport {
+    position: fixed; z-index: 5; inset: auto 0 0; background: var(--paper); border-top: 1px solid var(--line);
+    padding: 8px max(16px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  }
+  .transport .primary, .transport .compare { flex: 1; min-width: 0; min-height: 48px; padding: 0 8px; }
+  .loop { padding: 0 4px; font-size: 14px; }
+
+  /* The work area and chart run edge to edge, which gives every note a wider target. */
+  .paper { margin: 12px -16px 0; padding: 12px 16px 4px; border-inline: 0; border-radius: 0; }
+  .chart { margin: 0 -16px; border-inline: 0; height: clamp(196px,25vh,250px); }
+  .controls { margin: 0; gap: 4px; }
+  .layers, .tempo, .selected, .actions { width: 100%; }
+  .layers button, .actions button { padding: 0 4px; flex: 1; font-size: 14px; }
+  .tempo { gap: 12px; }
+  .tempo input { flex: 1; min-width: 60px; }
+  .halves button, .caption button { font-size: 14px; }
+  .track { left: 3px; font-size: 9px; letter-spacing: 0; }
+  .column span { width: 34px; }
+  .inspector { padding: 12px 0; gap: 10px; }
+  .selected { display: flex; align-items: center; justify-content: space-between; }
+  .selected h2 { margin: 0; font-size: 26px; }
+  .selected h2 span { font-size: 18px; }
+  .caption { font-size: 13px; }
+}
+@media (max-width: 365px) {
+  .transport .primary, .transport .compare { font-size: 14px; gap: 6px; }
+  .eyebrow { letter-spacing: .03em; }
+  .column span { width: 32px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  button { transition: filter .15s, background-color .12s; }
+}
